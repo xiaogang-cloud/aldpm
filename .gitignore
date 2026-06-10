@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Checkpoints & models
+checkpoints/
+*.pt
+*.pth
+
+# Logs & runs
+logs/
+runs/
+*.log
+
+# Experiment outputs
+experiments/*/
+*.csv
+
+# Non-core: external model architectures
+Alex-net/
+Resnet-50/
+vgg-19/
+mc-mc/
+
+# Non-core: ILP scheduler
+ilp_scheduler/
+ilp_outputs/
+
+# Temp & OS
+*.tmp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Deploy artifacts (optional, adjust as needed)
+# deploy_output/

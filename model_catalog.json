@@ -1,0 +1,12 @@
+[
+  {"id": 0, "name": "layers_24_28_ratio_0.4.pt", "mAP": 0.2157, "latency_ms": 66.1},
+  {"id": 1, "name": "layers_24_28_ratio_0.3.pt", "mAP": 0.208, "latency_ms": 65.6},
+  {"id": 2, "name": "layers_17_24_28_ratio_0.4.pt", "mAP": 0.1803, "latency_ms": 64.7},
+  {"id": 3, "name": "layers_24_28_ratio_0.5.pt", "mAP": 0.1760, "latency_ms": 62.3},
+  {"id": 4, "name": "layers_17_24_28_ratio_0.5.pt", "mAP": 0.1692, "latency_ms": 57.3},
+  {"id": 5, "name": "layers_28_ratio_0.3.pt", "mAP": 0.1575, "latency_ms": 66.1},
+  {"id": 6, "name": "layers_28_ratio_0.4.pt", "mAP": 0.1209, "latency_ms": 64.8},
+  {"id": 7, "name": "layers_28_ratio_0.6.pt", "mAP": 0.1209, "latency_ms": 64.6},
+  {"id": 8, "name": "layers_28_ratio_0.5.pt", "mAP": 0.1207, "latency_ms": 64.8},
+  {"id": 9, "name": "layers_28_ratio_0.7.pt", "mAP": 0.1209, "latency_ms": 64.6}
+]
