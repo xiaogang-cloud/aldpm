@@ -21,6 +21,7 @@ aldpm/
 ├── deploy.py             # Real deployment on Jetson nodes via SSH
 ├── app.py                # Interactive simulation dashboard
 ├── val.py                # Validation & rollout visualization
+├── vgg-19/              # Migrated visual-model source tree
 ├── models/
 │   ├── policy.py         # Actor-Critic networks
 │   └── state_encoder.py  # Node & model state encoder
