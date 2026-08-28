@@ -67,6 +67,7 @@ def main() -> None:
     parser.add_argument("--nms-iou", type=float, default=0.5)
     parser.add_argument("--ignore-ioa", type=float, default=0.5)
     parser.add_argument("--max-detections", type=int, default=100)
+    parser.add_argument("--limit", type=int, default=None, help="Smoke-test only; omit for formal validation")
     parser.add_argument("--device", default=None)
     args = parser.parse_args()
 
@@ -82,6 +83,10 @@ def main() -> None:
         if args.manifest is not None
         else load_detrac_frames(args.images_root, args.annotations_root)
     )
+    if args.limit is not None:
+        if args.limit <= 0:
+            parser.error("--limit must be positive")
+        frames = frames[: args.limit]
     evaluator = CocoDetectionEvaluator(max_detections=args.max_detections)
 
     for image_id, frame in enumerate(frames, start=1):
