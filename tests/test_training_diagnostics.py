@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+import tools.finalize_vision_experiment as finalizer
 from tools.finalize_vision_experiment import diagnose
 
 
@@ -35,3 +38,39 @@ def test_diagnose_flags_epoch_limit_while_both_curves_improve():
         planned_epochs=10,
     )
     assert result["signal"] == "疑似欠拟合或尚未收敛"
+
+
+def test_update_record_writes_only_the_selected_experiment_rows(tmp_path, monkeypatch):
+    source = Path(__file__).resolve().parents[1] / "docs" / "实验记录表.md"
+    record = tmp_path / "实验记录表.md"
+    record.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(finalizer, "evaluator_commit", lambda: "abc1234")
+
+    finalizer.update_record(
+        record,
+        experiment="V3",
+        run_id="l20-v3-001",
+        metrics={
+            "AP50_95": 0.31,
+            "AP50": 0.52,
+            "AP75": 0.29,
+            "AP_small": 0.11,
+            "AP_medium": 0.33,
+            "AP_large": 0.48,
+            "AR_max100": 0.41,
+        },
+        metrics_path=Path("runs/l20-v3-001/metrics.json"),
+        training_log=Path("runs/l20-v3-001/results.csv"),
+        diagnostics={
+            "epochs_observed": 37,
+            "best_epoch": 29,
+            "signal": "未见明确过拟合或欠拟合信号",
+            "evidence": "末段趋势稳定",
+        },
+    )
+
+    updated = record.read_text(encoding="utf-8")
+    assert "| l20-v3-001 | V3 | 640 |" in updated
+    assert "| l20-v3-001 | V3 | abc1234 | 0.310000 | 0.520000 |" in updated
+    assert "| l20-v3-001 | V3 | runs/l20-v3-001/results.csv | 37 | 29 |" in updated
+    assert "| 待填写 | V2 |" in updated
