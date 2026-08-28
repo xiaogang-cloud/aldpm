@@ -36,13 +36,20 @@ class SimpleGridLoss(nn.Module):
             object_target,
             pos_weight=self.positive_objectness_weight,
         )
-        object_mask = object_target.bool()
-        if object_mask.any():
-            predicted_xy = box_logits[..., 0:2].sigmoid()[object_mask]
-            predicted_wh = box_logits[..., 2:4].sigmoid()[object_mask]
-            xy_loss = functional.smooth_l1_loss(predicted_xy, box_target[..., 0:2][object_mask])
-            wh_loss = functional.smooth_l1_loss(predicted_wh, box_target[..., 2:4][object_mask])
-            box_loss = xy_loss + wh_loss
-        else:
-            box_loss = box_logits.sum() * 0.0
+        object_mask = object_target.unsqueeze(-1)
+        positive_coordinates = object_mask.sum() * 2.0
+        denominator = positive_coordinates.clamp_min(1.0)
+        xy_elements = functional.smooth_l1_loss(
+            box_logits[..., 0:2].sigmoid(),
+            box_target[..., 0:2],
+            reduction="none",
+        )
+        wh_elements = functional.smooth_l1_loss(
+            box_logits[..., 2:4].sigmoid(),
+            box_target[..., 2:4],
+            reduction="none",
+        )
+        xy_loss = (xy_elements * object_mask).sum() / denominator
+        wh_loss = (wh_elements * object_mask).sum() / denominator
+        box_loss = xy_loss + wh_loss
         return objectness_loss + self.box_weight * box_loss
