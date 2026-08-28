@@ -18,7 +18,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from vision_eval import CocoDetectionEvaluator, ImageRecord
-from vision_eval.detrac import filter_ignored_predictions, load_detrac_frames
+from vision_eval.detrac import (
+    filter_ignored_predictions,
+    load_detrac_frames,
+    load_detrac_manifest_frames,
+)
 
 
 def resolve_device(requested: Optional[str]) -> str:
@@ -31,11 +35,24 @@ def resolve_device(requested: Optional[str]) -> str:
     return "cpu"
 
 
+def register_custom_modules(model_id: Optional[str]) -> None:
+    if model_id == "yolo26_mnv4":
+        import vision_models.yolo26_mnv4  # noqa: F401
+    elif model_id == "yolo26_effv2s":
+        import vision_models.yolo26_effv2s  # noqa: F401
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--images-root", type=Path, required=True)
-    parser.add_argument("--annotations-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, default=None)
+    parser.add_argument("--images-root", type=Path, default=None)
+    parser.add_argument("--annotations-root", type=Path, default=None)
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument(
+        "--model-id",
+        choices=("yolo26_native", "yolo26_mnv4", "yolo26_effv2s"),
+        default=None,
+    )
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--image-size", type=int, default=640)
     parser.add_argument("--score-threshold", type=float, default=0.001)
@@ -45,9 +62,19 @@ def main() -> None:
     parser.add_argument("--device", default=None)
     args = parser.parse_args()
 
+    if args.manifest is None and (args.images_root is None or args.annotations_root is None):
+        parser.error("provide --manifest, or both --images-root and --annotations-root")
+    if args.manifest is not None and (args.images_root is not None or args.annotations_root is not None):
+        parser.error("--manifest cannot be combined with XML image/annotation roots")
+
     device = resolve_device(args.device)
+    register_custom_modules(args.model_id)
     model = YOLO(str(args.checkpoint), task="detect")
-    frames = load_detrac_frames(args.images_root, args.annotations_root)
+    frames = (
+        load_detrac_manifest_frames(args.manifest)
+        if args.manifest is not None
+        else load_detrac_frames(args.images_root, args.annotations_root)
+    )
     evaluator = CocoDetectionEvaluator(max_detections=args.max_detections)
 
     for image_id, frame in enumerate(frames, start=1):

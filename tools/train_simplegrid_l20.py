@@ -38,7 +38,14 @@ def load_detector(config: dict[str, Any]) -> torch.nn.Module:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     detector_class = getattr(module, config["model"]["class_name"])
-    return detector_class(pretrained=bool(config["model"]["imagenet_pretrained"]))
+    pretrained = bool(config["model"]["imagenet_pretrained"])
+    pretrained_weights = config["model"].get("pretrained_weights")
+    if pretrained and not pretrained_weights:
+        raise RuntimeError("ImageNet initialization requires model.pretrained_weights")
+    return detector_class(
+        pretrained=pretrained,
+        pretrained_weights=(resolve_path(pretrained_weights) if pretrained_weights else None),
+    )
 
 
 def seed_everything(seed: int) -> None:
@@ -166,6 +173,7 @@ def main() -> None:
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     output_dir = resolve_path(training["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
+    metrics_log = output_dir / "metrics.jsonl"
     start_epoch = 0
     best_val_loss = float("inf")
     stale_epochs = 0
@@ -212,12 +220,14 @@ def main() -> None:
             channels_last=channels_last,
         )
         epoch_record = {
-            "epoch": epoch,
+            "epoch": epoch + 1,
             "train_loss": float(total_train_loss / len(train_loader)),
             "val_loss": val_loss,
             "learning_rate": optimizer.param_groups[0]["lr"],
         }
         print(json.dumps(epoch_record))
+        with metrics_log.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(epoch_record, separators=(",", ":")) + "\n")
         improved = val_loss < best_val_loss - minimum_improvement
         if improved:
             best_val_loss = val_loss

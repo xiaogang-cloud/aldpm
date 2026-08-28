@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "download_policy": "domestic_mirror_then_offline_training",
+  "files": [
+    {
+      "filename": "vgg19-imagenet.safetensors",
+      "mirror_url": "https://hf-mirror.com/smp-hub/vgg19.imagenet/resolve/main/model.safetensors",
+      "upstream_reference": "https://download.pytorch.org/models/vgg19-dcbb9e9d.pth",
+      "sha256": "f1d6168fc93b254952fe4d9d2233a293c5144aa4dd4688816a72841e54872cda",
+      "bytes": 574672400
+    },
+    {
+      "filename": "resnet50-11ad3fa6.pth",
+      "mirror_url": "https://hf-mirror.com/galactixx/Torchvision-ResNet50-11ad3fa6/resolve/main/resnet50-11ad3fa6.bin",
+      "upstream_reference": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+      "sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+      "bytes": 102540417
+    },
+    {
+      "filename": "efficientnet_v2_s-dd5fe13b.pth",
+      "mirror_url": "https://hf-mirror.com/Prophetetc/efficientnet_v2_s-dd5fe13b/resolve/main/efficientnet_v2_s-dd5fe13b.pth",
+      "upstream_reference": "https://download.pytorch.org/models/efficientnet_v2_s-dd5fe13b.pth",
+      "sha256": "dd5fe13b1d60ec15317ccc8ca158186e134d3366c3dde9cb9a4e301f2dc66c74",
+      "bytes": 86721253
+    },
+    {
+      "filename": "mobilenetv4_conv_medium.e500_r256_in1k.safetensors",
+      "mirror_url": "https://hf-mirror.com/timm/mobilenetv4_conv_medium.e500_r256_in1k/resolve/main/model.safetensors",
+      "upstream_reference": "https://huggingface.co/timm/mobilenetv4_conv_medium.e500_r256_in1k",
+      "sha256": "35ca23dc46c0075d9acdcab06d30e5395c4d97e422d8cb5e5e627823aeb7c1fa",
+      "bytes": 39179184
+    },
+    {
+      "filename": "yolo26m.pt",
+      "mirror_url": "https://hf-mirror.com/Ultralytics/YOLO26/resolve/main/yolo26m.pt",
+      "upstream_reference": "https://huggingface.co/Ultralytics/YOLO26/blob/main/yolo26m.pt",
+      "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+      "bytes": 44255705
+    }
+  ]
+}

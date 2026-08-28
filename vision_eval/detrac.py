@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
@@ -63,6 +65,34 @@ def load_detrac_frames(
             )
     if not frames:
         raise RuntimeError(f"no UA-DETRAC frames found under {annotation_root}")
+    return frames
+
+
+def load_detrac_manifest_frames(manifest_path: Union[str, Path]) -> list[DetracFrame]:
+    """Load frames from the JSONL manifest produced by ``prepare_detrac.py``."""
+    manifest = Path(manifest_path)
+    frames: list[DetracFrame] = []
+    with manifest.open("r", encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            file_name = str(record["file_name"])
+            digits = re.search(r"(\d+)(?=\.[^.]+$)", file_name)
+            frame_number = int(digits.group(1)) if digits else line_number
+            frames.append(
+                DetracFrame(
+                    sequence=str(record["sequence"]),
+                    frame_number=frame_number,
+                    image_path=Path(record["image_path"]),
+                    boxes=tuple(tuple(float(value) for value in box) for box in record["boxes"]),
+                    ignored_regions=tuple(
+                        tuple(float(value) for value in box) for box in record["ignored"]
+                    ),
+                )
+            )
+    if not frames:
+        raise RuntimeError(f"no UA-DETRAC frames found in {manifest}")
     return frames
 
 

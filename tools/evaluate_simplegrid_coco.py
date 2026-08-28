@@ -19,7 +19,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from vision_eval import CocoDetectionEvaluator, ImageRecord
-from vision_eval.detrac import filter_ignored_predictions, load_detrac_frames
+from vision_eval.detrac import (
+    filter_ignored_predictions,
+    load_detrac_frames,
+    load_detrac_manifest_frames,
+)
 from vision_eval.simplegrid import decode_simplegrid, extract_state_dict
 
 
@@ -51,8 +55,9 @@ def load_detector(detector_file: Path, class_name: str, checkpoint_path: Path, d
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--images-root", type=Path, required=True)
-    parser.add_argument("--annotations-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, default=None)
+    parser.add_argument("--images-root", type=Path, default=None)
+    parser.add_argument("--annotations-root", type=Path, default=None)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--detector-file", type=Path, default=ROOT / "vgg-19" / "detector.py")
     parser.add_argument("--class-name", default="LightWeightCarDetector")
@@ -65,9 +70,18 @@ def main() -> None:
     parser.add_argument("--device", default=None)
     args = parser.parse_args()
 
+    if args.manifest is None and (args.images_root is None or args.annotations_root is None):
+        parser.error("provide --manifest, or both --images-root and --annotations-root")
+    if args.manifest is not None and (args.images_root is not None or args.annotations_root is not None):
+        parser.error("--manifest cannot be combined with XML image/annotation roots")
+
     device = resolve_device(args.device)
     model = load_detector(args.detector_file, args.class_name, args.checkpoint, device)
-    frames = load_detrac_frames(args.images_root, args.annotations_root)
+    frames = (
+        load_detrac_manifest_frames(args.manifest)
+        if args.manifest is not None
+        else load_detrac_frames(args.images_root, args.annotations_root)
+    )
     evaluator = CocoDetectionEvaluator(max_detections=args.max_detections)
 
     for image_id, frame in enumerate(frames, start=1):
@@ -75,7 +89,12 @@ def main() -> None:
             image = loaded_image.convert("RGB")
             original_width, original_height = image.size
             resized = transform_functional.resize(image, [args.image_size, args.image_size])
-            image_tensor = transform_functional.to_tensor(resized).unsqueeze(0).to(device)
+            image_tensor = transform_functional.to_tensor(resized)
+            image_tensor = transform_functional.normalize(
+                image_tensor,
+                mean=[0.485, 0.456, 0.406],
+                std=[0.229, 0.224, 0.225],
+            ).unsqueeze(0).to(device)
         with torch.inference_mode():
             output = model(image_tensor).float().squeeze(0)
         boxes, scores = decode_simplegrid(

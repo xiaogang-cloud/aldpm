@@ -22,19 +22,21 @@ def resolve_path(value: str) -> Path:
     return path if path.is_absolute() else ROOT / path
 
 
-def build_model(model_id: str):
+def build_model(config: dict[str, Any]):
+    model_id = config["model_id"]
+    training = config["training"]
     if model_id == "yolo26_native":
         from vision_models.yolo26_native import build_model as factory
 
-        return factory(pretrained=True)
+        return factory(pretrained_checkpoint=resolve_path(training["pretrained_checkpoint"]))
     if model_id == "yolo26_mnv4":
         from vision_models.yolo26_mnv4 import build_model as factory
 
-        return factory(pretrained_backbone=True)
+        return factory(pretrained_backbone_path=resolve_path(training["pretrained_backbone_path"]))
     if model_id == "yolo26_effv2s":
         from vision_models.yolo26_effv2s import build_model as factory
 
-        return factory(pretrained_backbone=True)
+        return factory(pretrained_backbone_path=resolve_path(training["pretrained_backbone_path"]))
     raise ValueError(f"unsupported YOLO experiment: {model_id}")
 
 
@@ -59,7 +61,7 @@ def main() -> None:
     if not data_yaml.is_file():
         raise FileNotFoundError(f"prepare the shared dataset first; missing {data_yaml}")
     if args.resume is None:
-        model = build_model(config["model_id"])
+        model = build_model(config)
     else:
         register_custom_modules(config["model_id"])
         model = YOLO(str(args.resume), task="detect")
