@@ -8,6 +8,8 @@
 | V4 | `codex/dev_yolo26_mnv4` | MobileNetV4 + YOLO26 | `vision_experiments/yolo26_mnv4.yaml` | `tools/train_yolo_l20.py` | `runs/vision/yolo26_mnv4/results.csv` |
 | V5 | `codex/dev_yolo26_effv2s` | EfficientNetV2-S + YOLO26 | `vision_experiments/yolo26_effv2s.yaml` | `tools/train_yolo_l20.py` | `runs/vision/yolo26_effv2s/results.csv` |
 
+The epoch-log paths above are the first-run defaults. If Ultralytics increments an existing run directory, use the actual `save_dir` printed by the trainer for monitoring, validation, and finalization; never assume the default path.
+
 ## Preflight
 
 From the checked-out experiment branch:
