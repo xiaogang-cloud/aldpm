@@ -27,19 +27,22 @@ class SimpleGridLoss(nn.Module):
                 f"prediction and target must share [B,H,W,5], got "
                 f"{tuple(prediction.shape)} and {tuple(target.shape)}"
             )
-        object_target = target[..., 0]
+        object_logits = prediction[..., 0].contiguous()
+        box_logits = prediction[..., 1:5].contiguous()
+        object_target = target[..., 0].contiguous()
+        box_target = target[..., 1:5].contiguous()
         objectness_loss = functional.binary_cross_entropy_with_logits(
-            prediction[..., 0],
+            object_logits,
             object_target,
             pos_weight=self.positive_objectness_weight,
         )
         object_mask = object_target.bool()
         if object_mask.any():
-            predicted_xy = prediction[..., 1:3].sigmoid()[object_mask]
-            predicted_wh = prediction[..., 3:5].sigmoid()[object_mask]
-            xy_loss = functional.smooth_l1_loss(predicted_xy, target[..., 1:3][object_mask])
-            wh_loss = functional.smooth_l1_loss(predicted_wh, target[..., 3:5][object_mask])
+            predicted_xy = box_logits[..., 0:2].sigmoid()[object_mask]
+            predicted_wh = box_logits[..., 2:4].sigmoid()[object_mask]
+            xy_loss = functional.smooth_l1_loss(predicted_xy, box_target[..., 0:2][object_mask])
+            wh_loss = functional.smooth_l1_loss(predicted_wh, box_target[..., 2:4][object_mask])
             box_loss = xy_loss + wh_loss
         else:
-            box_loss = prediction[..., 1:5].sum() * 0.0
+            box_loss = box_logits.sum() * 0.0
         return objectness_loss + self.box_weight * box_loss
