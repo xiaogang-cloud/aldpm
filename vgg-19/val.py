@@ -1,3 +1,9 @@
+"""Legacy approximate evaluator.
+
+Do not use this module for formal experiment tables. Use
+``tools/evaluate_simplegrid_coco.py`` and the shared pycocotools COCOeval path.
+"""
+
 import os
 import torch
 import numpy as np
