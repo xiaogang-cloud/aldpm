@@ -20,7 +20,8 @@ torch.set_num_threads(2)
 
 
 def config_for(model_id):
-    return yaml.safe_load((ROOT / "vision_experiments" / f"{model_id}.yaml").read_text())
+    folder = "v1_vgg19_ssd" if model_id == "vgg19_ssd" else "v2_resnet50_ssd"
+    return yaml.safe_load((ROOT / "model_library" / folder / "train.yaml").read_text())
 
 
 @pytest.mark.parametrize("model_id,channels", [

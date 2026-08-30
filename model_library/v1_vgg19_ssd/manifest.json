@@ -1,0 +1,81 @@
+{
+  "id": "V1",
+  "model_id": "vgg19_ssd",
+  "epoch": 16,
+  "checkpoint": "weights/original.pt",
+  "checkpoint_sha256": "08a369407e1ae89f8c0df50e0b0facb90abd2606ec46793ab4670d2ac8eace54",
+  "evaluation": "runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/validation_coco_last_epoch016_gpu1_20260830",
+  "readme": "weights/original.md",
+  "input_size": 416,
+  "selection": "higher canonical AP50-95 among evaluated loss-best/last candidates",
+  "metrics": {
+    "AP50_95": 0.5355395522932095,
+    "AP50": 0.8311734448765248,
+    "AP75": 0.6164920712539257,
+    "AP_small": 0.30977226593259305,
+    "AP_medium": 0.5044987795349292,
+    "AP_large": 0.6871948474229236,
+    "AR_max1": 0.09652675018907633,
+    "AR_max10": 0.4953133734503963,
+    "AR_max100": 0.6170489296636086,
+    "AR_small": 0.42207607536437963,
+    "AR_medium": 0.5832438698621507,
+    "AR_large": 0.7449457790385015,
+    "images": 16473,
+    "ground_truth_boxes": 121644,
+    "detections": 1334422
+  },
+  "weight_type": "original_trained_checkpoint_unpruned_unquantized",
+  "staging_checkpoint": "trained_weights/V1_vgg19_ssd_PRO6000_20260830/vgg19_ssd_epoch16_selected_coco.pt",
+  "files": [
+    {
+      "source": "trained_weights/V1_vgg19_ssd_PRO6000_20260830/vgg19_ssd_epoch16_selected_coco.pt",
+      "path": "weights/original.pt",
+      "sha256": "08a369407e1ae89f8c0df50e0b0facb90abd2606ec46793ab4670d2ac8eace54",
+      "bytes": 243676782,
+      "kind": "checkpoint"
+    },
+    {
+      "source": "runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/validation_coco_last_epoch016_gpu1_20260830/metrics.json",
+      "path": "validation/metrics.json",
+      "sha256": "ea7d3b67a0aa59624245429fb61774dcbbcd1da8103d235f99741c048467b273",
+      "bytes": 482,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/validation_coco_last_epoch016_gpu1_20260830/ground_truth.coco.json",
+      "path": "validation/ground_truth.coco.json",
+      "sha256": "f8cd5f984df93b58e4d134f7e90d52132cc568db2ff132801f983077337ebb28",
+      "bytes": 38846541,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/validation_coco_last_epoch016_gpu1_20260830/detections.coco.json",
+      "path": "validation/detections.coco.json",
+      "sha256": "3d995b457169bb570a5797893e93c9d13ca658cf8fa8307f29029ee97a8e24f3",
+      "bytes": 275582312,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/config.yaml",
+      "path": "training/config.yaml",
+      "sha256": "6985e0224bb1a9a1aa149ed9acde095ca6c5f6134107e1086bb08954aef0ac33",
+      "bytes": 943,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/metrics.jsonl",
+      "path": "training/metrics.jsonl",
+      "sha256": "267414e806646badefd77d452f9ea51a366872a29caed6d833f99c38dfd2043f",
+      "bytes": 9354,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/provenance.json",
+      "path": "training/provenance.json",
+      "sha256": "2380222055cb40e3c3ed1c81bec18710d369e35def3ed0eeaa446c5687c0bdb5",
+      "bytes": 1350,
+      "kind": "evidence"
+    }
+  ]
+}

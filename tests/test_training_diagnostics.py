@@ -41,7 +41,7 @@ def test_diagnose_flags_epoch_limit_while_both_curves_improve():
 
 
 def test_update_record_writes_only_the_selected_experiment_rows(tmp_path, monkeypatch):
-    source = Path(__file__).resolve().parents[1] / "docs" / "实验记录表.md"
+    source = Path(__file__).resolve().parents[1] / "docs" / "training" / "experiment_records.md"
     record = tmp_path / "实验记录表.md"
     record.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setattr(finalizer, "evaluator_commit", lambda: "abc1234")
@@ -70,7 +70,12 @@ def test_update_record_writes_only_the_selected_experiment_rows(tmp_path, monkey
     )
 
     updated = record.read_text(encoding="utf-8")
-    assert "| l20-v3-001 | V3 | 640 |" in updated
-    assert "| l20-v3-001 | V3 | abc1234 | 0.310000 | 0.520000 |" in updated
+    assert "| l20-v3-001 | V3 |" in updated
+    row = next(line for line in updated.splitlines() if "| l20-v3-001 | V3 | val |" in line)
+    cells = [cell.strip() for cell in row.strip("|").split("|")]
+    assert len(cells) == 16
+    assert cells[4] == "abc1234"
+    assert cells[8:10] == ["0.310000", "0.520000"]
     assert "| l20-v3-001 | V3 | runs/l20-v3-001/results.csv | 37 | 29 |" in updated
-    assert "| 待填写 | V2 |" in updated
+    original_v2 = [line for line in source.read_text().splitlines() if "| V2 |" in line]
+    assert all(line in updated for line in original_v2)

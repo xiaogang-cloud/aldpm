@@ -19,7 +19,7 @@
 | V2 | `resnet50_ssd` | ResNet-50 layer2 / layer3 / layer4 | 512 / 1024 / 2048 | 相同 SSD MultiBox 结构 |
 
 实现文件：`vision_models/classic_ssd.py`。同一份代码构造两个模型；不依赖旧分支的 `vgg-19/detector.py`。
-本次落地在 dev 工作区，旧 `codex/dev_vgg19_simp` / `codex/dev_resnet50_simp` 分支快照不改写。
+训练时落地在dev；当前已整理到master的`model_library/v1_vgg19_ssd`和`v2_resnet50_ssd`。旧 `codex/dev_vgg19_simp` / `codex/dev_resnet50_simp` 分支快照不改写。
 旧分支、已启动的任务、SimpleGrid checkpoint 和旧评测入口继续代表历史架构。
 
 ## 2. 固定架构
@@ -57,7 +57,7 @@ Smooth L1 框回归；背景/车辆 softmax cross entropy；hard-negative mining
 
 ## 4. 训练与可复现性
 
-新配置为 `vision_experiments/vgg19_ssd.yaml`、`vision_experiments/resnet50_ssd.yaml`。
+最初配置现归档为 `archive/vision_legacy/configs/vgg19_ssd.yaml`、`resnet50_ssd.yaml`；当前可运行配置为两个模型库目录的`train.yaml`，实际服务器原始配置在`training/config.yaml`。
 独立依赖 `requirements-ssd.txt` 固定 torch 2.6.0 / torchvision 0.21.0，不能覆盖现有 YOLO 训练环境。
 
 | 项目 | 新 SSD 初始配置（不是已完成训练的观测值） |
@@ -85,8 +85,8 @@ manifest 哈希不等于图像内容哈希，训练期间图像文件必须保�
 
 ```bash
 python -m pip install -r requirements-ssd.txt
-python tools/train_ssd.py --config vision_experiments/vgg19_ssd.yaml --device cuda:0
-python tools/train_ssd.py --config vision_experiments/resnet50_ssd.yaml --device cuda:0
+python model_library/v1_vgg19_ssd/train.py --device cuda:0
+python model_library/v2_resnet50_ssd/train.py --device cuda:0
 ```
 
 同一 GPU 上两次正式训练顺序执行，不要同时启动。训练器不下载权重。

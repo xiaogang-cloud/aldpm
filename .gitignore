@@ -13,6 +13,8 @@ env/
 checkpoints/
 *.pt
 *.pth
+*.partial
+*.legacy-download
 
 # Logs & runs
 logs/
@@ -22,6 +24,12 @@ runs/
 # Experiment outputs
 experiments/*/
 *.csv
+!model_library/*/training/results.csv
+
+# Large canonical evidence remains local and hash-addressed, not in Git history.
+model_library/*/validation/*.coco.json
+model_library/*/weights/*.pt
+.pytest_cache/
 
 # Migrated visual-model datasets and generated artifacts
 UA-DETRAC/
@@ -33,6 +41,12 @@ vgg-19/train/
 vgg-19/model_archive/
 vgg-19/pruned_models*/
 vgg-19/*.npy
+archive/vision_legacy/vgg-19/archive/
+archive/vision_legacy/vgg-19/data/
+archive/vision_legacy/vgg-19/train/
+archive/vision_legacy/vgg-19/model_archive/
+archive/vision_legacy/vgg-19/pruned_models*/
+archive/vision_legacy/vgg-19/*.npy
 
 # Non-core: external model architectures
 Alex-net/

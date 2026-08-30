@@ -1,0 +1,32 @@
+nc: 1
+end2end: true
+reg_max: 1
+scale: m
+scales:
+  m: [0.50, 1.00, 512]
+
+backbone:
+  - [-1, 1, TorchVision, [1280, aldpm_efficientnet_v2_s, DEFAULT, true, 2, true]]
+  - [0, 1, Index, [64, 4]]
+  - [0, 1, Index, [160, 6]]
+  - [0, 1, Index, [1280, 8]]
+  - [1, 1, Conv, [256, 1, 1]]
+  - [2, 1, Conv, [512, 1, 1]]
+  - [3, 1, Conv, [512, 1, 1]]
+  - [-1, 1, SPPF, [512, 5, 3, true]]
+  - [-1, 2, C2PSA, [512]]
+
+head:
+  - [-1, 1, nn.Upsample, [null, 2, nearest]]
+  - [[-1, 5], 1, Concat, [1]]
+  - [-1, 2, C3k2, [512, true]]
+  - [-1, 1, nn.Upsample, [null, 2, nearest]]
+  - [[-1, 4], 1, Concat, [1]]
+  - [-1, 2, C3k2, [256, true]]
+  - [-1, 1, Conv, [256, 3, 2]]
+  - [[-1, 11], 1, Concat, [1]]
+  - [-1, 2, C3k2, [512, true]]
+  - [-1, 1, Conv, [512, 3, 2]]
+  - [[-1, 8], 1, Concat, [1]]
+  - [-1, 1, C3k2, [512, true, 0.5, true]]
+  - [[14, 17, 20], 1, Detect, [nc]]

@@ -1,0 +1,14 @@
+{
+  "files": {
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/UA-DETRAC/derived/manifests/train.jsonl": "d441857a5fe1cf5931e014e854c1f3e706c884ab0aac6070bac9ee75ce731bc5",
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/UA-DETRAC/derived/manifests/val.jsonl": "3c9e5a9f4a0c325af1ee83a46ea1ddb3dab9a3e48b286c6ad73fa9fd917013b8",
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/vision_models/classic_ssd.py": "f11d7096f2d8c9a035681d6e974e56ef2fbf080211eedbb2064986897c6402f8",
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/vision_data/ssd_manifest.py": "8b7aabc0ac995898169a6c4edd630318467ea8cb12fb33c6ad78bc87efb9012e",
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/vision_data/detrac_csv.py": "229c46e8e06062ee2687fc3e767c9f9ad7a111ad616672a142d76772c892d580",
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/vision_training/pretrained.py": "dd19977d704b1c5997bc24a178a17aefa717f7918da37dd444f1141881e03910",
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/tools/train_ssd.py": "06516e53d93232b3705f87d3a919c86bb0a5b2ea15872ee2827311b4475b35d8",
+    "/root/autodl-tmp/aldpm/ssd_snapshot_20260830_ampfix/pretrained_weights/resnet50-11ad3fa6.pth": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca"
+  },
+  "torch": "2.8.0+cu128",
+  "torchvision": "0.23.0+cu128"
+}

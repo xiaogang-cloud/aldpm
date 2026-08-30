@@ -238,10 +238,15 @@ def update_record(
         metrics["AP_large"],
         metrics.get("AR_max100", metrics.get("AR100")),
     ]
+    eval_section = text.split("## 6. 统一 validation 评估记录", 1)[1].split("\n## ", 1)[0]
+    old_row = next(line for line in eval_section.splitlines() if f"| {experiment} |" in line)
+    old_cells = [cell.strip() for cell in old_row.strip().strip("|").split("|")]
+    checkpoint = old_cells[3] if len(old_cells) == 16 and old_cells[0].strip("`") == run_id else "—（需核对checkpoint）"
+    counts = [f"{int(metrics[key]):,}" if key in metrics else "—" for key in ("images", "ground_truth_boxes", "detections")]
     evaluation_row = "| " + " | ".join(
-        [run_id, experiment, evaluator_commit()]
+        [run_id, experiment, "val", checkpoint, evaluator_commit()] + counts
         + [f"{float(value):.6f}" for value in metric_values]
-        + [str(metrics_path)]
+        + [str(metrics_path.parent) + "/"]
     ) + " |"
     text = _replace_table_row(
         text,
@@ -277,7 +282,7 @@ def main() -> None:
     parser.add_argument("--training-log", type=Path, required=True)
     parser.add_argument("--metrics-json", type=Path, required=True)
     parser.add_argument("--planned-epochs", type=int, default=100)
-    parser.add_argument("--record", type=Path, default=ROOT / "docs" / "实验记录表.md")
+    parser.add_argument("--record", type=Path, default=ROOT / "docs" / "training" / "experiment_records.md")
     parser.add_argument("--analysis-output", type=Path, default=None)
     parser.add_argument("--update-record", action="store_true")
     args = parser.parse_args()
