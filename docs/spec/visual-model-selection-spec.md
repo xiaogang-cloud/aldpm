@@ -1,6 +1,6 @@
 # ALDPM 视觉检测模型选择与跨架构实验 Spec
 
-> 状态：第一版模型选择决策基线  
+> 状态：第二版模型选择决策基线（2026-08-30：V1/V2 升级为经典 SSD MultiBox）
 > 适用范围：UA-DETRAC 视觉模型训练、候选模型仓库构建、Jetson 画像与跨模型调度实验  
 > 上位目标：验证 ALDPM 对不同检测器代际、backbone、参数规模和设备开销的普适调度能力  
 > 非目标：不宣称提出新的通用检测器或绝对 SOTA 视觉模型
@@ -21,12 +21,12 @@ ALDPM 的主要研究问题是边缘环境中的模型—节点联合调度，�
 
 第一阶段固定五个基础检测器，组成两个互补模型组：
 
-- **传统 SimpleGridHead 组**：VGG-19、ResNet-50；
+- **传统 SSD MultiBox 组**：VGG-19、ResNet-50；
 - **现代 YOLO26-family 组**：官方原生 backbone、MobileNetV4-Conv、EfficientNetV2-S。
 
 这个集合用于扩大调度实验的模型异构性，方向成立，但必须接受以下边界：
 
-- VGG-19/ResNet-50 与 YOLO26-family 同时改变了 backbone、neck、head 和训练体系，只能用于系统泛化实验，不能用于归因某个视觉组件更优；
+- VGG-19/ResNet-50 + SSD 与 YOLO26-family 同时改变了 backbone、neck、head 和训练体系，只能用于系统泛化实验，不能用于归因某个视觉组件更优；
 - YOLO26-family 三个模型固定相同 neck/head，只改变 backbone，才构成受控 backbone 比较；
 - MobileNetV4-Conv 和 EfficientNetV2-S 版本属于项目自定义 YOLO26-family 检测器，不能称为官方 YOLO26m；
 - 第一阶段不同时增加 P2 检测层、自创注意力或新 neck，避免多个变量共同变化。
@@ -42,7 +42,8 @@ image -> backbone -> multi-scale features -> neck -> detection head -> decoded d
 - **Backbone**：提取视觉特征，如 VGG-19、ResNet-50、C3k2+C2PSA、MobileNetV4-Conv、EfficientNetV2-S；
 - **Neck**：融合多尺度特征，如 YOLO26 的 FPN/PAN；
 - **Detection head**：输出目标框、置信度和类别；
-- **SimpleGridHead**：项目现有单尺度 `13 x 13 x 5` 网格检测头的稳定名称；
+- **SSD MultiBox**：V1/V2 当前检测头，直接使用 C3/8、C4/16、C5/32 三尺度、每位置 4 个默认框和独立分类/回归卷积，无 FPN/PAN；
+- **SimpleGridHead**：历史单尺度 `13 x 13 x 5` 网格检测头，旧模型 ID 与旧实验保持不变，不再作为新 V1/V2 默认架构；
 - **YOLO26 Detect head**：官方端到端、NMS-free 检测头；
 - **基础检测器**：未经项目压缩的可训练完整模型；
 - **候选模型**：由基础检测器经过精度模式、量化、剪枝或其他已记录变换后形成的可部署实体。
@@ -53,11 +54,11 @@ image -> backbone -> multi-scale features -> neck -> detection head -> decoded d
 
 | 稳定模型 ID | Backbone | Neck / detection head | 实验角色 | 当前状态 |
 |---|---|---|---|---|
-| `vgg19_simplegrid` | VGG-19 convolutional features | 无独立多尺度 neck；项目 SimpleGridHead | 传统高参数卷积基线；扩展检测器代际和参数规模 | 需恢复并验证独立构造、权重和结果 |
-| `resnet50_simplegrid` | ResNet-50 | 无独立多尺度 neck；项目 SimpleGridHead | 传统残差基线；承接当前代码和结构化剪枝工作 | 当前 `vgg-19/detector.py` 的实际结构，需可信重训 |
-| `yolo26_native` | 官方 C3k2 + SPPF + C2PSA | 官方 YOLO26 FPN/PAN + end-to-end Detect head | 现代成熟主基线；保留完整官方预训练链路 | 计划接入 |
-| `yolo26_mnv4` | MobileNetV4-Conv | 与 `yolo26_native` 相同的 YOLO26 FPN/PAN + Detect head | 知名移动端轻量 backbone；形成低资源工作点 | 计划实现和验证 |
-| `yolo26_effv2s` | EfficientNetV2-S | 与 `yolo26_native` 相同的 YOLO26 FPN/PAN + Detect head | 知名高效 backbone；形成不同精度/开销工作点 | 计划实现和验证 |
+| `vgg19_ssd` | VGG-19 pool3/pool4/pool5 | 无 neck；经典 SSD MultiBox 三尺度头 | 传统卷积检测基线 | 已实现；正式训练与 Jetson 画像待完成 |
+| `resnet50_ssd` | ResNet-50 layer2/layer3/layer4 | 无 neck；经典 SSD MultiBox 三尺度头 | 传统残差检测基线 | 已实现；正式训练与 Jetson 画像待完成 |
+| `yolo26_native` | 官方 C3k2 + SPPF + C2PSA | 官方 YOLO26 FPN/PAN + end-to-end Detect head | 现代成熟主基线；保留完整官方预训练链路 | 已在对应分支实现；训练结果见实验记录表 |
+| `yolo26_mnv4` | MobileNetV4-Conv | 与 `yolo26_native` 相同的 YOLO26 FPN/PAN + Detect head | 知名移动端轻量 backbone；形成低资源工作点 | 已在对应分支实现；训练状态见实验记录表 |
+| `yolo26_effv2s` | EfficientNetV2-S | 与 `yolo26_native` 相同的 YOLO26 FPN/PAN + Detect head | 知名高效 backbone；形成不同精度/开销工作点 | 已在对应分支实现；训练状态见实验记录表 |
 
 ### 4.1 官方 YOLO26 身份
 
@@ -177,7 +178,7 @@ MobileNetV4-Conv 的具体规模不得凭名称模糊决定。实现前通过 pi
 - AP_small 或按目标框面积划分的小目标指标；
 - 每个 sequence 的指标与总体聚合结果。
 
-SimpleGridHead 与 YOLO26 的原生后处理可以不同，但必须记录 confidence、NMS/end-to-end 模式和最大检测数。用于总体论文表格的 AP 积分、IoU 范围和 ground-truth 过滤规则必须相同。
+SSD MultiBox 与 YOLO26 的原生后处理可以不同，但必须记录 confidence、NMS/end-to-end 模式和最大检测数。用于总体论文表格的 AP 积分、IoU 范围和 ground-truth 过滤规则必须相同。
 
 ## 7. 候选模型仓库设计
 
@@ -210,7 +211,7 @@ SimpleGridHead 与 YOLO26 的原生后处理可以不同，但必须记录 confi
 示例：
 
 ```text
-resnet50_simplegrid__taylor30__fp16__r1
+resnet50_ssd__unpruned__fp16__r1
 yolo26_native__unpruned__fp16__r1
 yolo26_mnv4__int8_calibrated__int8__r1
 ```
@@ -306,8 +307,8 @@ status:
 
 | ID | 基础检测器 | 必需结果 |
 |---|---|---|
-| V1 | `vgg19_simplegrid` | 收敛曲线、统一 AP、参数/FLOPs、Jetson 画像 |
-| V2 | `resnet50_simplegrid` | 收敛曲线、统一 AP、参数/FLOPs、Jetson 画像 |
+| V1 | `vgg19_ssd` | 收敛曲线、统一 AP、参数/FLOPs、Jetson 画像 |
+| V2 | `resnet50_ssd` | 收敛曲线、统一 AP、参数/FLOPs、Jetson 画像 |
 | V3 | `yolo26_native` | 官方权重迁移记录、统一 AP、参数/FLOPs、Jetson 画像 |
 | V4 | `yolo26_mnv4` | 三尺度 shape、adapter、预训练迁移、统一 AP、Jetson 画像 |
 | V5 | `yolo26_effv2s` | 三尺度 shape、adapter、预训练迁移、统一 AP、Jetson 画像 |
@@ -324,7 +325,7 @@ status:
 
 | ID | 候选仓库 | 目的 |
 |---|---|---|
-| S1 | 只含 SimpleGridHead 组 | 与原系统连续的基线 |
+| S1 | 只含 SSD MultiBox 组 | 传统检测器组调度基线；历史 SimpleGrid 结果单列 |
 | S2 | 只含 YOLO26-family 组 | 固定检测体系内的调度效果 |
 | S3 | 全部五个基础检测器及变体 | 跨代际、跨 head 的异构调度主实验 |
 | S4 | 候选数和每族工作点数量平衡后的仓库 | 排除某模型族候选数更多造成的动作偏置 |
@@ -333,17 +334,15 @@ status:
 
 ## 11. 当前事实与阻塞项
 
-当前仓库事实：
+- V1/V2 新实现位于 `vision_models/classic_ssd.py`，模型 ID 为 `vgg19_ssd`、`resnet50_ssd`，revision 为 `classic_ssd3_v1`。
+- 新配置为 `vision_experiments/vgg19_ssd.yaml`、`resnet50_ssd.yaml`，入口为 `tools/train_ssd.py` 和 `tools/evaluate_ssd_coco.py`。
+- 当前 dev 工作区同时提供两个骨干；旧 `codex/dev_vgg19_simp` / `codex/dev_resnet50_simp` 分支及其训练任务没有改写，旧记录仍表示 SimpleGrid。后续部署新版本须显式使用新源码、配置与入口。
+- V3/V4/V5 的 YOLO26 实现已存在于对应分支，实际训练状态以 `docs/实验记录表.md` 为准，不能沿用第一版“尚未接入”的旧判断。
+- SSD 是结构完整的传统基线，不是刻意降低性能；不保证其 AP 必然低于 YOLO，也不保证 VGG/ResNet 的设备成本更低。
+- 新 SSD 正式训练、完整 canonical AP 和 Jetson 画像尚待完成；历史 SimpleGrid 的指标、剪枝脚本与 checkpoint 不自动适用于新架构。
+- 数据划分不变；配置仍为 SSD 416、YOLO 640，因此五模型实验不是仅改变 backbone 的受控比较。
 
-- `vgg-19/detector.py` 实际为 ResNet-50 + SimpleGridHead；
-- `vgg-19/nets/vgg.py` 存在 VGG 定义，但尚未证明已接入当前检测器并拥有可追溯权重；
-- 当前 SimpleGridHead 为单尺度、每格单框，可能限制密集小车辆检测；
-- 当前训练入口没有 MPS 设备选择；
-- 当前数据路径、标注格式和压缩包状态尚未形成可运行数据管线；
-- YOLO26、MobileNetV4-Conv 和 EfficientNetV2-S 尚未接入；
-- 当前 `model_catalog.json` 尚不足以支撑五模型族的真实设备画像。
-
-因此，本 spec 固定的是目标实验设计，不代表五个模型已完成实现或已有结果。任何状态升级必须由代码、checkpoint、日志和统一评估结果支撑。
+具体架构、训练参数、兼容边界和操作命令见 [经典 SSD 检测头 Spec](classic-ssd-head-spec.md)。
 
 ## 12. 实施顺序
 
@@ -355,10 +354,10 @@ status:
 
 ### 阶段二：恢复传统基线
 
-1. 将 VGG-19 与 ResNet-50 建成身份清晰的独立检测器；
-2. 统一 SimpleGridHead 名称和输出定义；
-3. 修复训练/推理解码不一致；
-4. 生成 FP32 基础权重和设备画像。
+1. 两个骨干统一接入三尺度经典 SSD MultiBox，使用独立模型 ID 和配置；
+2. 保留全部 GT 框，使用 torchvision SSD matching、loss、解码与 NMS；
+3. 使用独立训练/评估入口，禁止恢复旧 SimpleGrid 检测器权重；
+4. 重新训练 FP32 基础模型并测量设备画像，不复用旧 AP/延迟/参数量。
 
 ### 阶段三：接入 YOLO26-family
 
@@ -395,7 +394,7 @@ status:
 - 五个模型均能完成至少一次训练态前向、反向和优化器更新；
 - 保存恢复前后的输出在容差范围内一致；
 - YOLO26-family 三个 backbone 均输出正确 P3/P4/P5 shape；
-- 统一评估器能处理 SimpleGridHead 和 YOLO26 输出；
+- 统一评估器能处理 SSD 和 YOLO26 输出；历史 SimpleGrid 入口保留；
 - test split 不用于模型选择或超参数调整。
 
 ### 13.3 实验完整性

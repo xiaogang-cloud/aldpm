@@ -47,6 +47,45 @@ def register_custom_modules(model_id: str) -> None:
         import vision_models.yolo26_effv2s  # noqa: F401
 
 
+def configure_custom_ddp_bootstrap(config: dict[str, Any]) -> None:
+    """Teach Ultralytics-generated DDP workers about project-local model registries."""
+    model_id = config["model_id"]
+    training = config["training"]
+    if model_id == "yolo26_mnv4":
+        registry_module = "mnv4_registry"
+    elif model_id == "yolo26_effv2s":
+        registry_module = "effv2s_registry"
+    else:
+        return
+
+    pretrained_path = resolve_path(training["pretrained_backbone_path"]).resolve()
+    bootstrap = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        f"sys.path.insert(0, {str(ROOT.resolve())!r})\n"
+        f"from vision_models import {registry_module}\n"
+        f"{registry_module}.set_offline_pretrained_path(Path({str(pretrained_path)!r}))\n"
+    )
+
+    import ultralytics.utils.dist as ultralytics_dist
+
+    original_generate_ddp_file = ultralytics_dist.generate_ddp_file
+
+    def generate_ddp_file_with_registry(trainer):
+        generated = Path(original_generate_ddp_file(trainer))
+        content = generated.read_text(encoding="utf-8")
+        marker = 'if __name__ == "__main__":'
+        if marker not in content:
+            raise RuntimeError(f"unexpected Ultralytics DDP bootstrap format: {generated}")
+        generated.write_text(
+            content.replace(marker, f"{bootstrap}\n{marker}", 1),
+            encoding="utf-8",
+        )
+        return str(generated)
+
+    ultralytics_dist.generate_ddp_file = generate_ddp_file_with_registry
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -65,6 +104,7 @@ def main() -> None:
     else:
         register_custom_modules(config["model_id"])
         model = YOLO(str(args.resume), task="detect")
+    configure_custom_ddp_bootstrap(config)
     model.train(
         data=str(data_yaml),
         epochs=int(training["epochs"]),

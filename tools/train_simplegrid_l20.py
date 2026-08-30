@@ -9,6 +9,7 @@ import json
 import math
 import random
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -84,6 +85,8 @@ def mean_validation_loss(
             targets = targets.to(device, non_blocking=True)
             with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
                 loss = criterion(model(images), targets)
+            if not torch.isfinite(loss).all():
+                raise RuntimeError("non-finite validation loss; refusing to save checkpoint")
             total += loss.detach()
             batches += 1
     return float(total / max(1, batches))
@@ -174,6 +177,8 @@ def main() -> None:
     output_dir = resolve_path(training["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
     metrics_log = output_dir / "metrics.jsonl"
+    if args.resume is None and metrics_log.exists():
+        raise RuntimeError(f"refusing to mix a new run with existing history: {metrics_log}")
     start_epoch = 0
     best_val_loss = float("inf")
     stale_epochs = 0
@@ -190,6 +195,7 @@ def main() -> None:
     patience = int(training["early_stopping_patience"])
     minimum_improvement = float(training["early_stopping_min_delta"])
     for epoch in range(start_epoch, epochs):
+        epoch_started = time.monotonic()
         model.train()
         optimizer.zero_grad(set_to_none=True)
         total_train_loss = torch.zeros((), device=device)
@@ -200,6 +206,8 @@ def main() -> None:
             targets = targets.to(device, non_blocking=True)
             with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
                 loss = criterion(model(images), targets) / accumulation
+            if not torch.isfinite(loss).all():
+                raise RuntimeError(f"non-finite train loss at epoch {epoch + 1}, batch {batch_index + 1}")
             scaler.scale(loss).backward()
             should_step = (batch_index + 1) % accumulation == 0 or batch_index + 1 == len(train_loader)
             if should_step:
@@ -210,6 +218,10 @@ def main() -> None:
                 optimizer.zero_grad(set_to_none=True)
                 scheduler.step()
             total_train_loss += loss.detach() * accumulation
+            if batch_index % 100 == 0:
+                print(json.dumps({"event": "train_progress", "epoch": epoch + 1,
+                                  "batch": batch_index + 1, "batches": len(train_loader),
+                                  "elapsed_seconds": time.monotonic() - epoch_started}), flush=True)
 
         val_loss = mean_validation_loss(
             model,
@@ -224,6 +236,7 @@ def main() -> None:
             "train_loss": float(total_train_loss / len(train_loader)),
             "val_loss": val_loss,
             "learning_rate": optimizer.param_groups[0]["lr"],
+            "epoch_seconds": time.monotonic() - epoch_started,
         }
         print(json.dumps(epoch_record))
         with metrics_log.open("a", encoding="utf-8") as handle:
