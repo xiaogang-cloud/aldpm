@@ -1,0 +1,62 @@
+model_id: yolo26_mnv4
+family: yolo26
+task: single_class_vehicle_detection
+backbone:
+  name: mobilenetv4_conv_medium
+  implementation: huggingface/pytorch-image-models
+  source_commit: 9a5261e31b3b5128526eb2658333b4c0a54464ae
+  features: {P3: [80, 8], P4: [160, 16], P5: [960, 32]}
+neck: yolo26_fpn_pan
+detection_head:
+  name: yolo26_end2end_detect
+  implementation: ultralytics/ultralytics
+  source_commit: 4b39631bbd59ebc9fb71d2fc524549809b278a1e
+  end2end: true
+  reg_max: 1
+scale: m
+input_size: [640, 640]
+dataset:
+  source_root: UA-DETRAC/train
+  derived_root: UA-DETRAC/derived
+  data_yaml: UA-DETRAC/derived/detrac.yaml
+  split_seed: 20260828
+  validation_fraction: 0.2
+training:
+  hardware: 2x_nvidia_rtx_pro_6000_blackwell_96gb
+  device: 0,1
+  pretrained_backbone: imagenet1k
+  pretrained_backbone_path: pretrained_weights/mobilenetv4_conv_medium.e500_r256_in1k.safetensors
+  epochs: 35
+  batch_size: 320
+  nominal_batch_size: 320
+  workers: 8
+  optimizer: AdamW
+  learning_rate: 0.001
+  minimum_lr_ratio: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  cosine_scheduler: true
+  amp: true
+  tf32: true
+  deterministic: true
+  seed: 42
+  cache_images: false
+  early_stopping_patience: 20
+  save_period: 10
+  output_root: runs/vision_pro6000_2gpu
+  max_concurrent_trainers_per_gpu: 1
+  augmentation:
+    mosaic: 1.0
+    close_mosaic_epochs: 10
+    mixup: 0.0
+    horizontal_flip: 0.5
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+    perspective: 0.0
+status: ready_for_pro6000_2gpu_formal

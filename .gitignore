@@ -25,6 +25,8 @@ experiments/*/
 
 # Migrated visual-model datasets and generated artifacts
 UA-DETRAC/
+pretrained_weights/
+pretrained_weights_bundle.tar.gz
 vgg-19/archive/
 vgg-19/data/
 vgg-19/train/

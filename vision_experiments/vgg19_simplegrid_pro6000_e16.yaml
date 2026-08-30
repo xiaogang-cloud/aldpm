@@ -1,0 +1,55 @@
+model_id: vgg19_simplegrid
+family: simple_grid
+task: single_class_vehicle_detection
+model:
+  detector_file: vision_models/vgg19_simplegrid.py
+  class_name: VGG19SimpleGridDetector
+  imagenet_pretrained: true
+  pretrained_weights: pretrained_weights/vgg19-imagenet.safetensors
+backbone:
+  name: vgg19
+  implementation: pytorch/vision
+  source_ref: v0.20.1
+neck: null
+detection_head:
+  name: simple_grid_head
+  output_stride: 32
+  grid_size: 13
+  outputs_per_cell: 5
+input_size: [416, 416]
+dataset:
+  source_root: UA-DETRAC/train
+  derived_root: UA-DETRAC/derived
+  split_seed: 20260828
+  validation_fraction: 0.2
+training:
+  hardware: nvidia_rtx_pro_6000_blackwell_96gb
+  device: cuda:0
+  epochs: 16
+  batch_size: 32
+  gradient_accumulation: 2
+  effective_batch_size: 64
+  workers: 8
+  optimizer: AdamW
+  learning_rate: 0.0003
+  minimum_lr_ratio: 0.03
+  weight_decay: 0.0001
+  betas: [0.9, 0.999]
+  warmup_epochs: 3
+  amp: true
+  tf32: true
+  channels_last: true
+  deterministic: true
+  seed: 42
+  gradient_clip_norm: 10.0
+  early_stopping_patience: 20
+  early_stopping_min_delta: 0.0001
+  save_period: 1
+  output_dir: runs/vision_pro6000_20260830/vgg19_simplegrid
+  max_concurrent_trainers_per_gpu: 1
+  loss:
+    box_weight: 5.0
+    positive_objectness_weight: 20.0
+  augmentation:
+    horizontal_flip: 0.5
+status: formal_e16

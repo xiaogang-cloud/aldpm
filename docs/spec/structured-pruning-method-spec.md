@@ -1,5 +1,10 @@
 # ResNet-50 检测模型结构化剪枝方法 Spec
 
+> 2026-08-30 兼容性补充：本文下面的 `2048×13×13 → 5` 检测头及旧脚本描述属于历史
+> `resnet50_simplegrid`。新的 V2 是 `resnet50_ssd`，使用 layer2/3/4 三尺度 SSD MultiBox，
+> 见 [新检测头 Spec](classic-ssd-head-spec.md)。本文的残差安全原则仍适用，但现有剪枝脚本
+> **尚未适配 SSD 三个分类/回归分支**，不得直接处理新 checkpoint，也不能复用旧剪枝/AP/延迟结果。
+
 > 状态：第一版实验与实现基线  
 > 适用目录：`vgg-19/`  
 > 适用任务：UA-DETRAC 单类别车辆检测  
