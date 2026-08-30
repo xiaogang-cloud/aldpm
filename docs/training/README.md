@@ -28,6 +28,6 @@ V1/V2最终交付是第16轮last：分别比第8轮/第3轮loss-best的COCO主�
 - `model_library/v*/train.yaml`：方便重跑的配置；仅输出路径换到新目录，不续跑smoke或覆盖原实验。
 - `model_library/v*/validation/metrics.json`：正式指标唯一机器可读来源。
 - `weights/original.pt`：对应这组指标的原始训练checkpoint，未剪枝/量化；SHA在manifest与说明中。
-- `archive/vision_legacy/`：历史SimpleGrid、smoke/失败配置和临时队列脚本，只作审计。
+- `model_library/legacy/`：历史SimpleGrid、smoke/失败配置和临时队列脚本，只作审计。
 
-截至目录整理时，五组正式指标与日志已到本地，V3权重完整，其余权重及部分SSD大JSON仍在后台下载。实时状态以 `python tools/sync_model_library.py --check-only` 为准；不得将“目录已整理”写成“所有权重已验收”。
+截至目录整理时，五组正式指标与日志已到本地，V3权重完整，其余权重及部分SSD大JSON仍在后台下载。实时状态以 `python model_library/tools/sync_model_library.py --check-only` 为准；不得将“目录已整理”写成“所有权重已验收”。

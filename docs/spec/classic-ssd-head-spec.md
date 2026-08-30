@@ -18,7 +18,7 @@
 | V1 | `vgg19_ssd` | VGG-19 pool3 / pool4 / pool5 | 256 / 512 / 512 | TorchVision SSD MultiBox |
 | V2 | `resnet50_ssd` | ResNet-50 layer2 / layer3 / layer4 | 512 / 1024 / 2048 | 相同 SSD MultiBox 结构 |
 
-实现文件：`vision_models/classic_ssd.py`。同一份代码构造两个模型；不依赖旧分支的 `vgg-19/detector.py`。
+实现文件：`model_library/vision_models/classic_ssd.py`。同一份代码构造两个模型；不依赖旧分支的 `vgg-19/detector.py`。
 训练时落地在dev；当前已整理到master的`model_library/v1_vgg19_ssd`和`v2_resnet50_ssd`。旧 `codex/dev_vgg19_simp` / `codex/dev_resnet50_simp` 分支快照不改写。
 旧分支、已启动的任务、SimpleGrid checkpoint 和旧评测入口继续代表历史架构。
 
@@ -39,7 +39,7 @@
 
 ## 3. 标注、损失与后处理
 
-数据入口 `vision_data/ssd_manifest.py` 复用现有 JSONL manifest，不重新划分 UA-DETRAC。
+数据入口 `model_library/vision_data/ssd_manifest.py` 复用现有 JSONL manifest，不重新划分 UA-DETRAC。
 所有有效 vehicle 框都保留，空图用 `[0,4]` boxes 和空 labels；不经过旧 `_encode_target`。
 水平翻转同步更新原图坐标，网络内部统一 resize 图像和框，避免重复归一化或错位。
 
@@ -53,11 +53,11 @@ Smooth L1 框回归；背景/车辆 softmax cross entropy；hard-negative mining
 不能宣称已经实现 KITTI DontCare 等其他数据集的完整训练/评估协议。
 
 统一推理设置：score threshold 0.001，NMS IoU 0.5，NMS 前每类最多 1,000 个候选，
-每图最终最多 100 个预测；使用 `vision_eval/coco_detection.py` 的 COCO AP/AR。
+每图最终最多 100 个预测；使用 `model_library/vision_eval/coco_detection.py` 的 COCO AP/AR。
 
 ## 4. 训练与可复现性
 
-最初配置现归档为 `archive/vision_legacy/configs/vgg19_ssd.yaml`、`resnet50_ssd.yaml`；当前可运行配置为两个模型库目录的`train.yaml`，实际服务器原始配置在`training/config.yaml`。
+最初配置现归档为 `model_library/legacy/configs/vgg19_ssd.yaml`、`resnet50_ssd.yaml`；当前可运行配置为两个模型库目录的`train.yaml`，实际服务器原始配置在`training/config.yaml`。
 独立依赖 `requirements-ssd.txt` 固定 torch 2.6.0 / torchvision 0.21.0，不能覆盖现有 YOLO 训练环境。
 
 | 项目 | 新 SSD 初始配置（不是已完成训练的观测值） |
@@ -94,7 +94,7 @@ python model_library/v2_resnet50_ssd/train.py --device cuda:0
 小样本 smoke 必须用独立 config/输出目录，加 `--limit N`；不得混入正式 AP 表。
 
 ```bash
-python tools/evaluate_ssd_coco.py \
+python model_library/tools/evaluate_ssd_coco.py \
   --manifest UA-DETRAC/derived/manifests/val.jsonl \
   --checkpoint runs/vision/vgg19_ssd_v1/best.pt \
   --output-dir runs/vision/vgg19_ssd_v1/validation_coco --device cuda:0

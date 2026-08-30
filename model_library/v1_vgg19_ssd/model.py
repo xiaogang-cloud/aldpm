@@ -1,5 +1,5 @@
 """V1: VGG-19 backbone with the unchanged shared classic SSD head."""
-from vision_models.classic_ssd import ClassicSSDDetector, build_from_config
+from model_library.vision_models.classic_ssd import ClassicSSDDetector, build_from_config
 
 MODEL_ID = "vgg19_ssd"
 

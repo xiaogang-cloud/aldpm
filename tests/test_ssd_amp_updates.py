@@ -4,7 +4,7 @@ from copy import deepcopy
 import pytest
 import torch
 
-from tools.train_ssd import optimizer_update
+from model_library.tools.train_ssd import optimizer_update
 
 
 def setup_update(enabled=True):

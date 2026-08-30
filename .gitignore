@@ -13,6 +13,7 @@ env/
 checkpoints/
 *.pt
 *.pth
+*.safetensors
 *.partial
 *.legacy-download
 
@@ -33,8 +34,10 @@ model_library/*/weights/*.pt
 
 # Migrated visual-model datasets and generated artifacts
 UA-DETRAC/
-pretrained_weights/
+/pretrained_weights/
 pretrained_weights_bundle.tar.gz
+model_library/pretrained_weights/*
+!model_library/pretrained_weights/README.md
 vgg-19/archive/
 vgg-19/data/
 vgg-19/train/
@@ -47,6 +50,12 @@ archive/vision_legacy/vgg-19/train/
 archive/vision_legacy/vgg-19/model_archive/
 archive/vision_legacy/vgg-19/pruned_models*/
 archive/vision_legacy/vgg-19/*.npy
+model_library/legacy/vgg-19/archive/
+model_library/legacy/vgg-19/data/
+model_library/legacy/vgg-19/train/
+model_library/legacy/vgg-19/model_archive/
+model_library/legacy/vgg-19/pruned_models*/
+model_library/legacy/vgg-19/*.npy
 
 # Non-core: external model architectures
 Alex-net/

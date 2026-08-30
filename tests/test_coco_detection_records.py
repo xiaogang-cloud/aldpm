@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from vision_eval.coco_detection import CocoDetectionEvaluator, ImageRecord
-from vision_eval.detrac import filter_ignored_predictions, load_detrac_manifest_frames
+from model_library.vision_eval.coco_detection import CocoDetectionEvaluator, ImageRecord
+from model_library.vision_eval.detrac import filter_ignored_predictions, load_detrac_manifest_frames
 
 
 def test_records_original_coordinate_boxes_and_clamps_boundaries():

@@ -35,7 +35,7 @@ def checkpoint_path(folder, override=None):
     data = spec(folder)
     path = resolve(override) if override else folder / data["checkpoint"]
     if not path.is_file():
-        raise FileNotFoundError(f"Checkpoint not complete: {path}. Run tools/sync_model_library.py after download; .partial is not usable.")
+        raise FileNotFoundError(f"Checkpoint not complete: {path}. Run model_library/tools/sync_model_library.py after download; .partial is not usable.")
     if not override and sha256(path) != data["checkpoint_sha256"]:
         raise ValueError("Original checkpoint SHA-256 mismatch; refusing to load")
     return path
@@ -43,6 +43,8 @@ def checkpoint_path(folder, override=None):
 
 def load_yolo_checkpoint(folder, checkpoint):
     data = spec(folder)
+    from model_library.compat import register_legacy_checkpoint_modules
+    register_legacy_checkpoint_modules(data["model_id"])
     from ultralytics import YOLO
     module = importlib.import_module("model_library." + Path(folder).name + ".model")
     model = YOLO(str(checkpoint), task="detect")
@@ -59,7 +61,7 @@ def load_yolo_checkpoint(folder, checkpoint):
 def validation_command(folder, checkpoint, manifest, output_dir, device):
     data = spec(folder)
     ssd = data["id"] in ("V1", "V2")
-    cmd = [sys.executable, str(ROOT / "tools" / ("evaluate_ssd_coco.py" if ssd else "evaluate_yolo_coco.py")),
+    cmd = [sys.executable, str(ROOT / "model_library" / "tools" / ("evaluate_ssd_coco.py" if ssd else "evaluate_yolo_coco.py")),
            "--checkpoint", str(checkpoint), "--manifest", str(manifest),
            "--output-dir", str(output_dir), "--device", device]
     if not ssd:
@@ -119,7 +121,7 @@ def train_main(folder):
     if output.exists() and any(output.iterdir()):
         parser.error("Output already contains a run. Choose a new output in a copied config.")
     script = "train_ssd.py" if ssd else "train_yolo_l20.py"
-    subprocess.run([sys.executable, str(ROOT / "tools" / script), "--config", str(config), "--device", args.device],
+    subprocess.run([sys.executable, str(ROOT / "model_library" / "tools" / script), "--config", str(config), "--device", args.device],
                    cwd=ROOT, check=True, env={**os.environ, "YOLO_OFFLINE": "1"})
 
 
@@ -143,7 +145,7 @@ def infer_main(folder):
         image = loaded.convert("RGB")
     if data["id"] in ("V1", "V2"):
         from torchvision.transforms.functional import pil_to_tensor
-        from vision_eval.ssd import load_checkpoint
+        from model_library.vision_eval.ssd import load_checkpoint
         model, metadata = load_checkpoint(checkpoint, device=args.device)
         if metadata["model_id"] != data["model_id"]:
             parser.error("Checkpoint belongs to a different model.")

@@ -9,11 +9,11 @@ The five trained detector baselines now live together on `master` in [model_libr
 [Training documentation / 训练文档](docs/training/README.md) · [Experiment records / 实验记录](docs/training/experiment_records.md) · [Setup & reproduction](docs/training/reproduce.md)
 
 ```bash
-python tools/sync_model_library.py --check-only
+python model_library/tools/sync_model_library.py --check-only
 python model_library/v2_resnet50_ssd/infer.py --help
 ```
 
-The root `train.py` / `infer.py` commands below are for the **PPO scheduler**, not the vision detectors. Historical visual experiments are preserved in `archive/vision_legacy/` and in pre-cleanup commit `5cecdc2`.
+The root `train.py` / `infer.py` commands below are for the **PPO scheduler**, not the vision detectors. Historical visual experiments are preserved in `model_library/legacy/` and in pre-cleanup commit `5cecdc2`.
 
 ## Overview
 
@@ -36,7 +36,7 @@ aldpm/
 ├── val.py                # Validation & rollout visualization
 ├── model_library/       # V1–V5 original detectors, scripts, weights and records
 ├── docs/training/       # Training guide and canonical experiment results
-├── archive/vision_legacy/ # Historical visual code/configs (not active entry points)
+├── model_library/legacy/ # Historical visual code/configs (not active entry points)
 ├── models/
 │   ├── policy.py         # Actor-Critic networks
 │   └── state_encoder.py  # Node & model state encoder

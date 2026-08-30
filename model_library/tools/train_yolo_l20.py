@@ -12,7 +12,7 @@ import yaml
 import torch
 from ultralytics import YOLO
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -26,25 +26,27 @@ def build_model(config: dict[str, Any]):
     model_id = config["model_id"]
     training = config["training"]
     if model_id == "yolo26_native":
-        from vision_models.yolo26_native import build_model as factory
+        from model_library.vision_models.yolo26_native import build_model as factory
 
         return factory(pretrained_checkpoint=resolve_path(training["pretrained_checkpoint"]))
     if model_id == "yolo26_mnv4":
-        from vision_models.yolo26_mnv4 import build_model as factory
+        from model_library.vision_models.yolo26_mnv4 import build_model as factory
 
         return factory(pretrained_backbone_path=resolve_path(training["pretrained_backbone_path"]))
     if model_id == "yolo26_effv2s":
-        from vision_models.yolo26_effv2s import build_model as factory
+        from model_library.vision_models.yolo26_effv2s import build_model as factory
 
         return factory(pretrained_backbone_path=resolve_path(training["pretrained_backbone_path"]))
     raise ValueError(f"unsupported YOLO experiment: {model_id}")
 
 
 def register_custom_modules(model_id: str) -> None:
+    from model_library.compat import register_legacy_checkpoint_modules
+    register_legacy_checkpoint_modules(model_id)
     if model_id == "yolo26_mnv4":
-        import vision_models.yolo26_mnv4  # noqa: F401
+        import model_library.vision_models.yolo26_mnv4  # noqa: F401
     elif model_id == "yolo26_effv2s":
-        import vision_models.yolo26_effv2s  # noqa: F401
+        import model_library.vision_models.yolo26_effv2s  # noqa: F401
 
 
 def configure_custom_ddp_bootstrap(config: dict[str, Any]) -> None:
@@ -63,7 +65,7 @@ def configure_custom_ddp_bootstrap(config: dict[str, Any]) -> None:
         "import sys\n"
         "from pathlib import Path\n"
         f"sys.path.insert(0, {str(ROOT.resolve())!r})\n"
-        f"from vision_models import {registry_module}\n"
+        f"from model_library.vision_models import {registry_module}\n"
         f"{registry_module}.set_offline_pretrained_path(Path({str(pretrained_path)!r}))\n"
     )
 

@@ -13,12 +13,12 @@ import torch
 from PIL import Image
 from ultralytics import YOLO
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from vision_eval import CocoDetectionEvaluator, ImageRecord
-from vision_eval.detrac import (
+from model_library.vision_eval import CocoDetectionEvaluator, ImageRecord
+from model_library.vision_eval.detrac import (
     filter_ignored_predictions,
     load_detrac_frames,
     load_detrac_manifest_frames,
@@ -36,10 +36,12 @@ def resolve_device(requested: Optional[str]) -> str:
 
 
 def register_custom_modules(model_id: Optional[str]) -> None:
+    from model_library.compat import register_legacy_checkpoint_modules
+    register_legacy_checkpoint_modules(model_id or "yolo26_native")
     if model_id == "yolo26_mnv4":
-        import vision_models.yolo26_mnv4  # noqa: F401
+        import model_library.vision_models.yolo26_mnv4  # noqa: F401
     elif model_id == "yolo26_effv2s":
-        import vision_models.yolo26_effv2s  # noqa: F401
+        import model_library.vision_models.yolo26_effv2s  # noqa: F401
 
 
 def main() -> None:

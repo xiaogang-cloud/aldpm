@@ -5,7 +5,7 @@ family: classic_ssd
 task: single_class_vehicle_detection
 model:
   imagenet_pretrained: true
-  pretrained_weights: pretrained_weights/vgg19-imagenet.safetensors
+  pretrained_weights: model_library/pretrained_weights/vgg19-imagenet.safetensors
 input_size: [416, 416]
 detection_head:
   name: torchvision_ssd_multibox

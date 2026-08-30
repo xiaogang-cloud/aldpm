@@ -14,11 +14,11 @@ import torchvision
 import yaml
 from torch.utils.data import DataLoader, Subset
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from vision_data.ssd_manifest import SSDManifestDataset, detection_collate
-from vision_models.classic_ssd import ARCHITECTURE_REVISION, build_from_config
+from model_library.vision_data.ssd_manifest import SSDManifestDataset, detection_collate
+from model_library.vision_models.classic_ssd import ARCHITECTURE_REVISION, build_from_config
 
 
 def resolve(value):
@@ -38,8 +38,8 @@ def provenance(config):
     derived = resolve(config["dataset"]["derived_root"])
     files = [derived / "manifests" / f"{split}.jsonl" for split in ("train", "val")]
     files += [ROOT / name for name in (
-        "vision_models/classic_ssd.py", "vision_data/ssd_manifest.py",
-        "vision_data/detrac_csv.py", "vision_training/pretrained.py", "tools/train_ssd.py",
+        "model_library/vision_models/classic_ssd.py", "model_library/vision_data/ssd_manifest.py",
+        "model_library/vision_data/detrac_csv.py", "model_library/vision_training/pretrained.py", "model_library/tools/train_ssd.py",
     )]
     if config["model"]["imagenet_pretrained"]:
         files.append(resolve(config["model"]["pretrained_weights"]))

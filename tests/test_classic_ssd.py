@@ -10,10 +10,10 @@ import yaml
 from PIL import Image
 from torchvision.ops import box_iou
 
-from vision_data.ssd_manifest import SSDManifestDataset, detection_collate
-from vision_eval.ssd import load_checkpoint
-from vision_models.classic_ssd import ARCHITECTURE_REVISION, ClassicSSDDetector, build_from_config
-from tools.train_ssd import check_resume, main as train_main
+from model_library.vision_data.ssd_manifest import SSDManifestDataset, detection_collate
+from model_library.vision_eval.ssd import load_checkpoint
+from model_library.vision_models.classic_ssd import ARCHITECTURE_REVISION, ClassicSSDDetector, build_from_config
+from model_library.tools.train_ssd import check_resume, main as train_main
 
 ROOT = Path(__file__).resolve().parents[1]
 torch.set_num_threads(2)

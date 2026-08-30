@@ -46,6 +46,8 @@ def test_entry_help_without_loading_framework(manifest, entry):
 def test_fixed_canonical_command(manifest):
     data = json.loads(manifest.read_text())
     cmd = validation_command(manifest.parent, Path("weight.pt"), Path("val.jsonl"), Path("new-output"), "cuda:0")
+    assert Path(cmd[1]).is_file()
+    assert Path(cmd[1]).parent == ROOT / "model_library/tools"
     assert "--limit" not in cmd
     assert cmd[cmd.index("--manifest") + 1] == "val.jsonl"
     if data["id"] not in ("V1", "V2"):
@@ -84,3 +86,52 @@ def test_local_val_matches_audited_server_contract():
     if not path.exists():
         pytest.skip("dataset is an external artifact")
     assert manifest_summary(path) == VAL_CONTRACT
+
+
+def test_root_vision_packages_have_been_removed():
+    for name in ("vision_models", "vision_data", "vision_eval", "vision_training", "pretrained_weights"):
+        assert not (ROOT / name).exists()
+
+
+@pytest.mark.parametrize("manifest", FOLDERS, ids=lambda p: p.parent.name)
+def test_training_dispatch_uses_moved_script(manifest, monkeypatch, tmp_path):
+    import yaml
+    from model_library import runtime
+    recipe = yaml.safe_load((manifest.parent / "train.yaml").read_text())
+    recipe["training"]["output_dir"] = str(tmp_path / "new-ssd-run")
+    recipe["training"]["output_root"] = str(tmp_path / "new-yolo-run")
+    config = tmp_path / "train.yaml"
+    config.write_text(yaml.safe_dump(recipe))
+    monkeypatch.setattr(sys, "argv", ["train.py", "--config", str(config), "--device", "0"])
+    calls = []
+    monkeypatch.setattr(runtime.subprocess, "run", lambda cmd, **kwargs: calls.append(cmd))
+    runtime.train_main(manifest.parent)
+    assert len(calls) == 1
+    script = Path(calls[0][1])
+    assert script.is_file() and script.parent == ROOT / "model_library/tools"
+
+
+def test_legacy_pickle_global_resolves_inside_library():
+    import pickle
+    from model_library.compat import register_legacy_checkpoint_modules
+    from model_library.vision_training.pretrained import InputNormalize
+    register_legacy_checkpoint_modules("yolo26_native")
+    assert pickle.loads(b"cvision_training.pretrained\nInputNormalize\n.") is InputNormalize
+
+
+def test_pretrained_mappings_and_portable_recipes():
+    import yaml
+    lock = json.loads((ROOT / "model_library/pretrained_weights.lock.json").read_text())
+    locked = {f["filename"]: f for f in lock["files"]}
+    for manifest in FOLDERS:
+        folder = manifest.parent
+        item = json.loads((folder / "weights/pretrained.json").read_text())
+        assert item["sha256"] == locked[item["filename"]]["sha256"]
+        recipe = yaml.safe_load((folder / "train.yaml").read_text())
+        assert "model_library/pretrained_weights/" in (folder / "train.yaml").read_text()
+        if recipe["family"] == "classic_ssd":
+            path = recipe["model"]["pretrained_weights"]
+        else:
+            t = recipe["training"]
+            path = t.get("pretrained_checkpoint", t.get("pretrained_backbone_path"))
+        assert Path(path).name == item["filename"]

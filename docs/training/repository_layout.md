@@ -1,5 +1,13 @@
 # 目录整理与回退
 
+## 第二次收口：预训练资产与根目录视觉代码
+
+清理前新增检查点`6792cb7`。五份初始化权重、原始压缩包及不可变锁文件已移到`model_library/`；每个模型有`weights/pretrained.md/json`及本地文件链接。迁移不改变权重字节，所有哈希已复核。
+
+根目录原`vision_models`、`vision_data`、`vision_eval`、`vision_training`以及视觉工具实现均已迁入模型库；历史代码在`model_library/legacy`，环境清单在`model_library/environment`。只剩`tools/`下两个短下载桥接脚本供现有nohup/定时监控使用，不能在续传期间直接删除。
+
+代码导入与相对路径已更新；原实验`training/`及provenance不改写，保留原训练位置/源码哈希。当前重跑会生成新路径和新的源码溯源，不应拿新目录对旧checkpoint做原地resume。
+
 2026-08-30先保存，再整理：
 
 - `dev`备份：`66e6c30`，包含当时未提交的SSD/AMP修复、配置及五组实验文档。
@@ -12,9 +20,9 @@
 
 - `model_library/v1_*` 至 `v5_*`：五模型交付与入口。
 - `docs/training/`：训练文档和唯一正式实验记录；`docs/实验记录表.md`只保留跳转。
-- `archive/vision_legacy/`：旧VGG/SimpleGrid代码、历史配置、smoke与一次性队列，不作为现行入口。
-- `vision_models/`：SSD共享实现及YOLO历史模块兼容层。
-- `vision_data/`、`vision_eval/`、`vision_training/`、`tools/`：共享数据、评分、训练与归档工具，保留单一实现。
+- `model_library/legacy/`：旧VGG/SimpleGrid代码、历史配置、smoke与一次性队列，不作为现行入口。
+- `model_library/vision_models/`：SSD共享实现及YOLO历史模块兼容层。
+- `model_library/vision_data/`、`model_library/vision_eval/`、`model_library/vision_training/`、`model_library/tools/`：共享数据、评分、训练与归档工具，保留单一实现。
 - 根目录PPO代码、`models/`、`deploy/`、`utils/`：调度主项目，未按“视觉脏代码”误删。
 - `trained_weights/`、`runs/`：暂时保留既有下载路径、权重与原始记录，防止断点续传失效；校验后同步到模型库。
 
@@ -22,6 +30,6 @@ Git只收源码、小型元数据、原始逐轮日志与说明；不加入GB级
 
 ## 源码合并核对
 
-V3/V4/V5模型来自对应实验分支；合并前五个模型/registry文件的SHA-256与服务器完全一致。仅为新目录调整局部导入与配置定位，注册实现未改变。V1/V2共享经典SSD源码保持原哈希。兼容模块显式保留历史registry中的`_TorchVisionShell`，确保旧pickle符号仍能查到。
+V3/V4/V5模型来自对应实验分支；合并前五个模型/registry文件的SHA-256与服务器完全一致。此次为新目录调整导入与配置定位，源码字节可能改变，但模型计算逻辑未改。历史provenance中的哈希仍描述当时训练源码，不是当前整理版。兼容模块显式保留历史registry中的`_TorchVisionShell`，确保旧pickle符号仍能查到。
 
 合并源码不代表缺失权重已经下载完成，也不代表YOLO新环境已加载验证；最终验收必须分别报告源码测试、文件SHA与实际加载状态。

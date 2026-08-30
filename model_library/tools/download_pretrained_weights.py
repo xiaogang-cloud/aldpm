@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def sha256(path: Path) -> str:
@@ -23,8 +23,8 @@ def sha256(path: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lock", type=Path, default=ROOT / "pretrained_weights.lock.json")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "pretrained_weights")
+    parser.add_argument("--lock", type=Path, default=ROOT / "model_library/pretrained_weights.lock.json")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "model_library/pretrained_weights")
     args = parser.parse_args()
     lock = json.loads(args.lock.read_text(encoding="utf-8"))
     args.output_dir.mkdir(parents=True, exist_ok=True)

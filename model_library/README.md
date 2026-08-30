@@ -1,5 +1,7 @@
 # Model Library — 五组原始视觉模型
 
+初始化预训练权重已集中到 [pretrained_weights/](pretrained_weights/README.md)，每组`weights/pretrained.*`链接到对应文件；它们与训练后的`weights/original.pt`严格区分。迁移前后五份初始化文件SHA均通过，锁文件内容不变。
+
 这里是当前 `master` 的五模型交付入口。每组有模型代码、推理/训练/统一验证脚本、训练日志、评测结果和原权重说明；不依赖切换五个实验分支。
 
 | ID | 模型目录 | 原权重轮次 | COCO AP50-95 | 输入 |
@@ -28,13 +30,13 @@ vX_model/
 └── manifest.json            # 本目录每个交付文件的来源/大小/SHA-256
 ```
 
-V4/V5另有 `registry.py` 和 `configs/`。`vision_models/` 中保留旧checkpoint和旧命令所需兼容模块；共享SSD、数据处理、COCO评分和训练工具不复制五份，避免五套口径漂移。
+V4/V5另有 `registry.py` 和 `configs/`。共享SSD、数据、评分、训练包及工具均已收进本模型库，不复制五份。旧YOLO pickle模块名由`compat.py`在加载前注册兼容别名，根目录不再保留`vision_*`包。请通过模型库入口加载旧权重，勿直接裸调用未注册的`torch.load`。
 
 ## 下载与验收
 
 ```bash
-python tools/sync_model_library.py              # 将已经下载并核验的文件放入模型库
-python tools/sync_model_library.py --check-only # 只检查；缺文件退出码2，全部文件通过退出码0
+python model_library/tools/sync_model_library.py              # 将已经下载并核验的文件放入模型库
+python model_library/tools/sync_model_library.py --check-only # 只检查；缺文件退出码2，全部文件通过退出码0
 ```
 
 下载仍使用既有 `trained_weights/` / `runs/` 作为暂存，避免打断续传。同步只接受完整文件，使用硬链接（跨文件系统才复制）；不改写checkpoint、不用partial伪装权重。**原权重和原始JSON不要原地编辑**，新实验必须使用新目录。源文件保留，后续单独移除一条硬链接也不会丢失另一份。

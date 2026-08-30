@@ -1,0 +1,11 @@
+{
+  "filename": "yolo26m.pt",
+  "mirror_url": "https://hf-mirror.com/Ultralytics/YOLO26/resolve/main/yolo26m.pt",
+  "upstream_reference": "https://huggingface.co/Ultralytics/YOLO26/blob/main/yolo26m.pt",
+  "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+  "bytes": 44255705,
+  "purpose": "官方 COCO YOLO26m 初始化 checkpoint",
+  "file": "../../pretrained_weights/yolo26m.pt",
+  "local_alias": "pretrained.pt",
+  "weight_type": "initialization_pretrained_not_trained_detector"
+}

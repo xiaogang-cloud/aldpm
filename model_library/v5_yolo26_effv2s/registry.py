@@ -10,7 +10,7 @@ import torch.nn as nn
 from torchvision.models import efficientnet_v2_s
 from torchvision.models._api import register_model
 
-from vision_training import InputNormalize, load_model_weights_strict
+from model_library.vision_training import InputNormalize, load_model_weights_strict
 
 
 _OFFLINE_PRETRAINED_PATH: Optional[Path] = None

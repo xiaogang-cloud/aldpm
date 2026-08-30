@@ -9,7 +9,7 @@ import torch
 import torch.nn as nn
 from timm import create_model
 from torchvision.models._api import register_model
-from vision_training import InputNormalize, load_model_weights_strict
+from model_library.vision_training import InputNormalize, load_model_weights_strict
 
 
 _OFFLINE_PRETRAINED_PATH: Optional[Path] = None

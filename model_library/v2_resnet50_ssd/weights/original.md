@@ -57,7 +57,7 @@
 
 ```python
 from pathlib import Path
-from vision_eval.ssd import load_checkpoint
+from model_library.vision_eval.ssd import load_checkpoint
 
 model, checkpoint = load_checkpoint(
     Path("model_library/v2_resnet50_ssd/weights/original.pt"),

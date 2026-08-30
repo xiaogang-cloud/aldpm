@@ -22,7 +22,7 @@ dataset:
 training:
   hardware: 2x_nvidia_rtx_pro_6000_blackwell_96gb
   device: 0,1
-  pretrained_checkpoint: pretrained_weights/yolo26m.pt
+  pretrained_checkpoint: model_library/pretrained_weights/yolo26m.pt
   epochs: 100
   batch_size: 128
   nominal_batch_size: 128

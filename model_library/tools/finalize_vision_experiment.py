@@ -13,7 +13,7 @@ from statistics import mean
 from typing import Any, Iterable, Optional
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS = ("V1", "V2", "V3", "V4", "V5")
 
 
@@ -173,7 +173,7 @@ def diagnose(history: list[dict[str, Optional[float]]], planned_epochs: int) -> 
 
 def evaluator_commit() -> str:
     result = subprocess.run(
-        ["git", "log", "-1", "--format=%h", "--", "vision_eval/coco_detection.py"],
+        ["git", "log", "-1", "--format=%h", "--", "model_library/vision_eval/coco_detection.py"],
         cwd=ROOT,
         check=True,
         capture_output=True,

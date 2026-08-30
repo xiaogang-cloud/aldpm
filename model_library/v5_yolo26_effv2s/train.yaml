@@ -26,7 +26,7 @@ training:
   hardware: 2x_nvidia_rtx_pro_6000_blackwell_96gb
   device: 0,1
   pretrained_backbone: imagenet1k
-  pretrained_backbone_path: pretrained_weights/efficientnet_v2_s-dd5fe13b.pth
+  pretrained_backbone_path: model_library/pretrained_weights/efficientnet_v2_s-dd5fe13b.pth
   epochs: 16
   batch_size: 64
   nominal_batch_size: 128

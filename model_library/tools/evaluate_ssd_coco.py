@@ -5,10 +5,10 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from vision_eval.ssd import evaluate, load_checkpoint
+from model_library.vision_eval.ssd import evaluate, load_checkpoint
 
 
 def main():

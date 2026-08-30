@@ -26,4 +26,4 @@
 
 原始三份JSON目录：`runs/vision_ssd_pro6000_b256_ampfix_20260830/vgg19_ssd/validation_coco_last_epoch016_gpu1_20260830/`。metrics SHA-256：`ea7d3b67a0aa59624245429fb61774dcbbcd1da8103d235f99741c048467b273`。全部文件哈希见交付manifest；下载未完成时不把partial当成完整权重。
 
-加载使用当前项目 `vision_eval.ssd.load_checkpoint(Path(...), device="cuda:0")`，不能用Ultralytics或SimpleGrid加载器。文件保持原始checkpoint格式，未转ONNX/TRT；本地实际加载检查待完整下载后记录。
+加载使用当前项目 `model_library.vision_eval.ssd.load_checkpoint(Path(...), device="cuda:0")`，不能用Ultralytics或SimpleGrid加载器。文件保持原始checkpoint格式，未转ONNX/TRT；本地实际加载检查待完整下载后记录。

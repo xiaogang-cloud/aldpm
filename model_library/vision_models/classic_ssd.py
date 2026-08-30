@@ -13,7 +13,7 @@ from torchvision.models import resnet50, vgg19
 from torchvision.models.detection.anchor_utils import DefaultBoxGenerator
 from torchvision.models.detection.ssd import SSD
 
-from vision_training.pretrained import load_model_weights_strict
+from model_library.vision_training.pretrained import load_model_weights_strict
 
 
 ARCHITECTURE_REVISION = "classic_ssd3_v1"
@@ -106,7 +106,7 @@ def build_from_config(config: dict, *, initialize_backbone: bool = True):
     if initialize_backbone and config["model"]["imagenet_pretrained"]:
         weights = Path(config["model"]["pretrained_weights"])
         if not weights.is_absolute():
-            weights = Path(__file__).resolve().parents[1] / weights
+            weights = Path(__file__).resolve().parents[2] / weights
     return ClassicSSDDetector(
         config["model_id"], image_size=int(size[0]), pretrained_weights=weights,
         anchor_scales=config["detection_head"]["anchor_scales"],

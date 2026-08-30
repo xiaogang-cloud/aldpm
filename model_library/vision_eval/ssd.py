@@ -3,10 +3,10 @@ from pathlib import Path
 
 import torch
 
-from vision_data.ssd_manifest import SSDManifestDataset
-from vision_eval import CocoDetectionEvaluator, ImageRecord
-from vision_eval.detrac import filter_ignored_predictions
-from vision_models.classic_ssd import ARCHITECTURE_REVISION, build_from_config
+from model_library.vision_data.ssd_manifest import SSDManifestDataset
+from model_library.vision_eval import CocoDetectionEvaluator, ImageRecord
+from model_library.vision_eval.detrac import filter_ignored_predictions
+from model_library.vision_models.classic_ssd import ARCHITECTURE_REVISION, build_from_config
 
 
 def load_checkpoint(path: Path, device="cpu"):

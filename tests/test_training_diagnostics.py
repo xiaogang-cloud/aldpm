@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import tools.finalize_vision_experiment as finalizer
-from tools.finalize_vision_experiment import diagnose
+import model_library.tools.finalize_vision_experiment as finalizer
+from model_library.tools.finalize_vision_experiment import diagnose
 
 
 def _history(train, validation):
