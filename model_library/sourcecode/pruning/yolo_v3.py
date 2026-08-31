@@ -100,7 +100,7 @@ def initialize(portfolio, old):
     assert manifest_summary(train) == provenance["train"]
     train_rows = [json.loads(x) for x in train.read_text().splitlines()]
     train_names = {(r["sequence"], r["file_name"]) for r in train_rows}
-    image_hashes = json.loads((ROOT / "tmp/yolo_v2_stage/train_files_sha256.json").read_text())
+    image_hashes = json.loads((ROOT / "model_library/runtime/records/data/train_files_sha256.json").read_text())
     selected = set()
     for name in ("score", "probe"):
         for r in map(json.loads, (portfolio / "manifests" / f"{name}.jsonl").read_text().splitlines()):

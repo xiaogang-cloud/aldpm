@@ -30,4 +30,4 @@ V1/V2最终交付是第16轮last：分别比第8轮/第3轮loss-best的COCO主�
 - `weights/original.pt`：对应这组指标的原始训练checkpoint，未剪枝/量化；SHA在manifest与说明中。
 - `model_library/runtime/configs/legacy/`：历史smoke/失败配置。旧SimpleGrid/VGG与一次性队列脚本已清理。
 
-2026-08-31 10:59核验：五份训练原权重、五组正式指标、原始日志和完整COCO JSON均已下载到模型库。35份staging文件大小/SHA通过，五组指标与本表一致，各组完整val均为16,473图/121,644 GT，预测数量与各自metrics一致。详情在`runs/final_delivery_20260830/verification.json`。本次目录整理已补齐当前50档的CPU单图加载/推理检查，全部通过；没有重新运行完整COCO评测。可用 `python model_library/sourcecode/tools/sync_model_library.py --check-only` 复核文件层状态。
+2026-08-31 10:59核验：五份训练原权重、五组正式指标、原始日志和完整COCO JSON均已下载到模型库。35份staging文件大小/SHA通过，五组指标与本表一致，各组完整val均为16,473图/121,644 GT，预测数量与各自metrics一致。详情在`model_library/logs/root_vision_runs/final_delivery_20260830/verification.json`。本次目录整理已补齐当前50档的CPU单图加载/推理检查，全部通过；没有重新运行完整COCO评测。可用 `python model_library/sourcecode/tools/sync_model_library.py --check-only` 复核文件层状态。

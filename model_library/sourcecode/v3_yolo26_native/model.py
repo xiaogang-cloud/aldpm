@@ -13,7 +13,6 @@ from ultralytics import YOLO
 
 MODEL_ID = "yolo26_native"
 SOURCE_COMMIT = "4b39631bbd59ebc9fb71d2fc524549809b278a1e"
-SOURCE_ROOT = Path(__file__).resolve().parents[3] / "third_party" / "ultralytics"
 
 
 def resolve_device(requested: Optional[str] = None) -> str:
@@ -34,7 +33,7 @@ class TrainConfig:
     image_size: int = 640
     batch_size: int = 16
     device: Optional[str] = None
-    project: str = "runs/aldpm"
+    project: str = "model_library/logs/runs/aldpm"
     name: str = MODEL_ID
     workers: int = 8
     pretrained_checkpoint: Optional[str] = None

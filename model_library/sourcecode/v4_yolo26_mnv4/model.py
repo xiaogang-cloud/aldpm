@@ -37,7 +37,7 @@ class TrainConfig:
     batch_size: int = 16
     device: Optional[str] = None
     workers: int = 8
-    project: str = "runs/aldpm"
+    project: str = "model_library/logs/runs/aldpm"
     name: str = MODEL_ID
     pretrained_backbone_path: Optional[str] = None
 

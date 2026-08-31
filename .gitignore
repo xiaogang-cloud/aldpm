@@ -101,8 +101,7 @@ tmp/
 /model_library/sourcecode/tools/archive_vision_delivery_20260830.py
 /model_library/sourcecode/tools/download_resnet_results.py
 /model_library/sourcecode/tools/transition_remaining_yolo.py
-/tools/archive_vision_delivery_20260830.py
-/tests/test_delivery_download.py
+/model_library/sourcecode/tests/test_delivery_download.py
 
 # OS/editor temporary files
 .DS_Store

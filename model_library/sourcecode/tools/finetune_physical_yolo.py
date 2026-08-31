@@ -12,7 +12,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "tmp/pruning_ultralytics"))
+os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "model_library/runtime/cache/pruning_ultralytics"))
 os.environ.setdefault("WANDB_MODE", "disabled")
 
 import torch

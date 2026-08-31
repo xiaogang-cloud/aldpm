@@ -10,7 +10,7 @@ import pytest
 from model_library.data_contract import manifest_summary
 from model_library.runtime import checkpoint_path, validation_command, VAL_CONTRACT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 FOLDERS = sorted((ROOT / "model_library/runtime/models").glob("v*/manifest.json"))
 assert len(FOLDERS) == 5
 

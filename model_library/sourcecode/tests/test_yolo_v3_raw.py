@@ -13,7 +13,7 @@ from model_library.pruning.yolo_v3 import fingerprint, quality, probe_accept, lo
 from model_library.pruning.yolo_v3_search import proposal, choose_spread
 from model_library.pruning.yolo_v3_channel_audit import audit_channels
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_rejects_collapsed_quality():

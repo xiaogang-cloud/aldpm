@@ -13,8 +13,8 @@ import traceback
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "tmp/pruning_ultralytics"))
-os.environ.setdefault("MPLCONFIGDIR", str(ROOT / "tmp/pruning_matplotlib"))
+os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "model_library/runtime/cache/pruning_ultralytics"))
+os.environ.setdefault("MPLCONFIGDIR", str(ROOT / "model_library/runtime/cache/pruning_matplotlib"))
 
 from model_library.tools.prepare_pruning_portfolio import DEFAULT_OUTPUT, sha256
 

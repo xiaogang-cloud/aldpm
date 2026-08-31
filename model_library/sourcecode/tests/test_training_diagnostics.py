@@ -41,7 +41,7 @@ def test_diagnose_flags_epoch_limit_while_both_curves_improve():
 
 
 def test_update_record_writes_only_the_selected_experiment_rows(tmp_path, monkeypatch):
-    source = Path(__file__).resolve().parents[1] / "docs" / "training" / "experiment_records.md"
+    source = Path(__file__).resolve().parents[3] / "docs" / "training" / "experiment_records.md"
     record = tmp_path / "实验记录表.md"
     record.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setattr(finalizer, "evaluator_commit", lambda: "abc1234")

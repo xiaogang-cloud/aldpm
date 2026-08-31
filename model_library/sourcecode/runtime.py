@@ -29,6 +29,13 @@ def spec(folder):
 def resolve(path):
     path = Path(path)
     path = path if path.is_absolute() else ROOT / path
+    # Original vision evidence was moved out of the scheduler's root tree.
+    try:
+        archived = path.relative_to(ROOT / "runs")
+    except ValueError:
+        pass
+    else:
+        return ROOT / "model_library/logs/root_vision_runs" / archived
     # Historical manifests keep their original source paths and hashes. Resolve
     # the five retired artifact directories without recreating top-level aliases.
     try:

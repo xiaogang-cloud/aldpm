@@ -38,3 +38,17 @@ python model_library/sourcecode/v2_resnet50_ssd/infer.py --level 9 --image /abso
 [权重到推理入口映射](../pruning_models_final_20260831/models/README.md) · [整理清单](../runtime/layout_migration.json)
 
 当前实验表通过`python model_library/sourcecode/tools/assemble_pruning_delivery.py`从已验证的统一50档清单生成；ResNet索引通过`finalize_resnet_reprune.py`更新，两者不再读取已删除的实验目录。历史训练/剪枝工具用于显式新实验，默认新实验位置为runtime/experiments/new_pruning_run。
+
+## 根目录清理后的使用方式
+
+视觉实现和测试全部位于本目录，根目录不再保留 `tests/`、`tools/` 桥接入口或 `tmp/` 上传包。回归测试从仓库根目录执行：
+
+```bash
+python -m pytest -q model_library/sourcecode/tests -o cache_dir=model_library/runtime/cache/pytest
+```
+
+训练仍需要 `model_library/runtime/configs/` 的配方、`runtime/models/` 的五份身份清单、`model_library/pretrained_weights/` 的初始化权重、根目录 `UA-DETRAC/` 数据及已安装的视觉依赖；`sourcecode` 是代码入口，不是包含所有资产的独立副本。根目录 PPO 调度代码和它的依赖保持原样。
+
+框架缓存写入 `model_library/runtime/cache/`。YOLO V3 剪枝的历史探针图像哈希清单保存在 `runtime/records/data/train_files_sha256.json`，不再依赖临时目录；该历史流程还需显式提供原实验材料，不是新训练入口。
+
+原根目录 `runs/` 中的实验日志和评测记录保存在 `model_library/logs/root_vision_runs/`，配置原文在 `runtime/configs/legacy/root_runs/`，PDF/XLSX 导出在 `runtime/exports/`。历史清单内的服务器路径不改写。

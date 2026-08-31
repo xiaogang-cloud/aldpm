@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "tmp/pruning_ultralytics"))
+os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "model_library/runtime/cache/pruning_ultralytics"))
 
 import torch
 from model_library.pruning.local import RawDetector, profile, macs, save_candidate

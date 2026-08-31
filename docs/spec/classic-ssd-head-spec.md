@@ -115,7 +115,7 @@ ResNet 使用相应 checkpoint / 输出路径。完整评估不得加 `--limit`�
 
 ## 7. 验证要求
 
-`tests/test_classic_ssd.py` 检查两个骨干的真实 416 三尺度输出、14,196 个默认框、
+`model_library/sourcecode/tests/test_classic_ssd.py` 检查两个骨干的真实 416 三尺度输出、14,196 个默认框、
 旧同一网格内两个 GT 的独立匹配、混合正样本/空图 loss、骨干梯度、优化器更新、
 validation 不污染 BN、原图坐标、checkpoint 严格恢复和配置变化拒绝 resume。
 此外用实际 UA-DETRAC 图像、本地预训练权重完成训练/评估入口 smoke。

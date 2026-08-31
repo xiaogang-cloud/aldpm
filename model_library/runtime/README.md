@@ -22,3 +22,5 @@
 `records/completed_experiments/`仅保留第一轮剪枝及ResNet V2的必要来源JSON；两处原实验目录及旧模型/中间大数据已删除。见[清理记录](completed_experiment_cleanup.json)。
 
 YOLO V2/V3的必要来源记录也位于`records/completed_experiments/`；原实验目录已删除。当前YOLO索引指向统一交付清单并筛选三组YOLO，共30档。见[YOLO清理记录](yolo_completed_experiment_cleanup.json)。
+
+根目录视觉临时目录已清理：探针图像哈希清单位于 `records/data/`，历史运行配置位于 `configs/legacy/root_runs/`，实验表导出位于 `exports/`。迁移与删除明细见 [root_vision_cleanup.json](root_vision_cleanup.json)。
