@@ -122,7 +122,7 @@ V1 SSD最终选用第16轮last，SHA-256 `08a369407e1ae89f8c0df50e0b0facb90abd26
 | V1（新） | `vgg19_ssd` / `classic_ssd3_v1` | TorchVision SSD MultiBox，C3/C4/C5 三尺度，每位置 4 默认框；无 neck | 同一 UA-DETRAC sequence split；416×416 | 2026-08-30完成16轮；单卡PRO6000、batch256×accumulation4、AMP；详见第5节 | 已测第8/16轮，选第16轮AP50-95=0.535540；Jetson未测量 |
 | V2（新） | `resnet50_ssd` / `classic_ssd3_v1` | TorchVision SSD MultiBox，C3/C4/C5 三尺度，每位置 4 默认框；无 neck | 同一 UA-DETRAC sequence split；416×416 | 2026-08-30完成16轮；单卡PRO6000、batch256×accumulation4、AMP；详见第5节 | 已测第3/16轮，选第16轮AP50-95=0.541784；Jetson未测量 |
 
-当前训练入口：`model_library/v1_vgg19_ssd/train.py`、`model_library/v2_resnet50_ssd/train.py`，使用各目录`train.yaml`；共享训练器为`tools/train_ssd.py`。原`vision_experiments/`配置已归入`archive/vision_legacy/configs/`，保留原训练路径作历史溯源。
+当前训练入口：`model_library/sourcecode/v1_vgg19_ssd/train.py`、`model_library/sourcecode/v2_resnet50_ssd/train.py`，使用各目录`train.yaml`；共享训练器为`tools/train_ssd.py`。原`vision_experiments/`配置已归入`archive/vision_legacy/configs/`，保留原训练路径作历史溯源。
 统一评估入口：`tools/evaluate_ssd_coco.py`，仍使用共享 COCOeval。
 
 ### 9.1 新 SSD 本地链路验证（不是正式训练结果）

@@ -24,10 +24,10 @@ V1/V2最终交付是第16轮last：分别比第8轮/第3轮loss-best的COCO主�
 
 ## 数据与文件边界
 
-- `model_library/v*/training/`：原始逐轮日志和实际服务器配置，不改历史值。
-- `model_library/v*/train.yaml`：方便重跑的配置；仅输出路径换到新目录，不续跑smoke或覆盖原实验。
+- `model_library/logs/v*/training/`与`model_library/runtime/records/v*/training/`：原始逐轮日志和实际服务器配置；旧training路径保留链接，不改历史值。
+- `model_library/runtime/configs/v*/train.yaml`：方便重跑的配置；仅输出路径换到新目录，不续跑smoke或覆盖原实验。
 - `model_library/v*/validation/metrics.json`：正式指标唯一机器可读来源。
 - `weights/original.pt`：对应这组指标的原始训练checkpoint，未剪枝/量化；SHA在manifest与说明中。
-- `model_library/legacy/`：历史SimpleGrid、smoke/失败配置和临时队列脚本，只作审计。
+- `model_library/runtime/configs/legacy/`：历史smoke/失败配置。旧SimpleGrid/VGG与一次性队列脚本已清理。
 
-截至目录整理时，五组正式指标与日志已到本地，V3权重完整，其余权重及部分SSD大JSON仍在后台下载。实时状态以 `python model_library/tools/sync_model_library.py --check-only` 为准；不得将“目录已整理”写成“所有权重已验收”。
+2026-08-31 10:59核验：五份训练原权重、五组正式指标、原始日志和完整COCO JSON均已下载到模型库。35份staging文件大小/SHA通过，五组指标与本表一致，各组完整val均为16,473图/121,644 GT，预测数量与各自metrics一致。详情在`runs/final_delivery_20260830/verification.json`。本次目录整理已补齐当前50档的CPU单图加载/推理检查，全部通过；没有重新运行完整COCO评测。可用 `python model_library/sourcecode/tools/sync_model_library.py --check-only` 复核文件层状态。

@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "hardware": "NVIDIA GeForce RTX 5090 32GB",
+  "policy": {
+    "vgg19_ssd": {
+      "batch_size": 32,
+      "workers": 4,
+      "allow_tf32": false,
+      "benchmark_images_per_second": 312.01149536832463,
+      "benchmark_gpu_util_mean": 76.66666666666667
+    },
+    "resnet50_ssd": {
+      "batch_size": 16,
+      "workers": 4,
+      "allow_tf32": false,
+      "benchmark_images_per_second": 470.0923897163202,
+      "benchmark_gpu_util_mean": 69.73333333333333
+    },
+    "yolo26_native": {
+      "batch_size": 32,
+      "workers": 4,
+      "allow_tf32": false,
+      "benchmark_images_per_second": 171.9622690725032,
+      "benchmark_gpu_util_mean": 23.133333333333333
+    },
+    "yolo26_mnv4": {
+      "batch_size": 16,
+      "workers": 4,
+      "allow_tf32": false,
+      "benchmark_images_per_second": 197.62041779397478,
+      "benchmark_gpu_util_mean": 22.741935483870968
+    },
+    "yolo26_effv2s": {
+      "batch_size": 16,
+      "workers": 4,
+      "allow_tf32": false,
+      "benchmark_images_per_second": 167.22974276757182,
+      "benchmark_gpu_util_mean": 36.903225806451616
+    }
+  },
+  "concurrent_jobs": 2,
+  "gpu_utilization_target": 0.85,
+  "gpu_utilization_scope": "inference only; best-effort, not COCO CPU statistics",
+  "metric_fields": [
+    "AP50_95",
+    "AP50",
+    "AP75",
+    "AP_small",
+    "AP_medium",
+    "AP_large",
+    "AR_max1",
+    "AR_max10",
+    "AR_max100",
+    "AR_small",
+    "AR_medium",
+    "AR_large",
+    "images",
+    "ground_truth_boxes",
+    "detections"
+  ],
+  "local_sync_required": true,
+  "preserve_originals": true,
+  "precision": "FP32, TF32 disabled to stabilize batched numerical results",
+  "calibration_artifact": "model_library/pruning_portfolio_20260831/batch_calibration_5090.json",
+  "full_control_artifact": "model_library/pruning_portfolio_20260831/batch_full_control_comparison.json"
+}

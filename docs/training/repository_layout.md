@@ -1,3 +1,11 @@
+# 当前模型库布局（2026-08-31）
+
+现行入口为[model_library/sourcecode](../../model_library/sourcecode/README.md)，训练/模型配置为[runtime](../../model_library/runtime/README.md)，日志为[logs](../../model_library/logs/README.md)。权重及COCO证据保留原交付路径。旧legacy代码已按用户要求清理，历史配方原文保留在runtime/configs/legacy。
+
+日志/历史配置及审计源码快照通过相对链接保留旧路径。原权重字节不变，旧pickle导入名由model_library/__init__.py映射到sourcecode。搬迁文件及原SHA256见[清单](../../model_library/runtime/layout_migration.json)。Git忽略大数据、权重、运行输出和日志，不忽略当前源码和训练配置。
+
+以下是前次整理记录，仅供历史追溯，旧目录不再作为执行入口。
+
 # 目录整理与回退
 
 ## 第二次收口：预训练资产与根目录视觉代码
@@ -21,10 +29,10 @@
 - `model_library/v1_*` 至 `v5_*`：五模型交付与入口。
 - `docs/training/`：训练文档和唯一正式实验记录；`docs/实验记录表.md`只保留跳转。
 - `model_library/legacy/`：旧VGG/SimpleGrid代码、历史配置、smoke与一次性队列，不作为现行入口。
-- `model_library/vision_models/`：SSD共享实现及YOLO历史模块兼容层。
-- `model_library/vision_data/`、`model_library/vision_eval/`、`model_library/vision_training/`、`model_library/tools/`：共享数据、评分、训练与归档工具，保留单一实现。
+- `model_library/sourcecode/vision_models/`：SSD共享实现及YOLO历史模块兼容层。
+- `model_library/sourcecode/vision_data/`、`model_library/sourcecode/vision_eval/`、`model_library/sourcecode/vision_training/`、`model_library/sourcecode/tools/`：共享数据、评分、训练与归档工具，保留单一实现。
 - 根目录PPO代码、`models/`、`deploy/`、`utils/`：调度主项目，未按“视觉脏代码”误删。
-- `trained_weights/`、`runs/`：暂时保留既有下载路径、权重与原始记录，防止断点续传失效；校验后同步到模型库。
+- `runs/`：保留下载和实验原始记录。2026-08-31五组文件全部核验后，旧`trained_weights/`按用户要求移到废纸篓；模型库权重为硬链接而非软链接，保留完好。下载工具改为直接写入模型库，历史清单的旧路径仅作溯源。
 
 Git只收源码、小型元数据、原始逐轮日志与说明；不加入GB级数据、checkpoint、未完成片段或大型预测JSON。历史未跟踪数据只迁移归档，不清空。数据库式run ID和原服务器路径作为历史溯源保留，不伪装成新运行。
 

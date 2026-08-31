@@ -1,46 +1,52 @@
-# Model Library — 五组原始视觉模型
+# 五套视觉模型库
 
-初始化预训练权重已集中到 [pretrained_weights/](pretrained_weights/README.md)，每组`weights/pretrained.*`链接到对应文件；它们与训练后的`weights/original.pt`严格区分。迁移前后五份初始化文件SHA均通过，锁文件内容不变。
+> Git提交范围：源码、测试、当前训练配置、依赖锁与五个模型身份manifest。日志（包括其README）、权重、COCO输出、运行状态、历史记录/快照和本地服务器下载工具均不追踪；这些文件仍保存在本机。仅克隆Git不会包含50档实验交付，文中产物链接需要本地文件。
 
-这里是当前 `master` 的五模型交付入口。每组有模型代码、推理/训练/统一验证脚本、训练日志、评测结果和原权重说明；不依赖切换五个实验分支。
+[当前50份权重及各组推理脚本](pruning_models_final_20260831/models/README.md) · [根目录实验数据](../实验数据.md)
 
-| ID | 模型目录 | 原权重轮次 | COCO AP50-95 | 输入 |
-|---|---|---:|---:|---:|
-| V1 | [VGG-19 + SSD](v1_vgg19_ssd/README.md) | 16 | 53.55% | 416 |
-| V2 | [ResNet-50 + SSD](v2_resnet50_ssd/README.md) | 16 | 54.18% | 416 |
-| V3 | [YOLO26m Native](v3_yolo26_native/README.md) | 14 | 67.07% | 640 |
-| V4 | [MobileNetV4 + YOLO26](v4_yolo26_mnv4/README.md) | 13 | 63.39% | 640 |
-| V5 | [EfficientNetV2-S + YOLO26](v5_yolo26_effv2s/README.md) | 6 | 67.58% | 640 |
+每组P0–P9：VGG19原版本、ResNet50 V2无微调重剪、三组YOLO V3。原始权重和完整val证据均已落到本地。旧版ResNet统一交付副本已删除，当前统一目录严格保留50份权重。
 
-“原权重”指**原始训练 checkpoint，未剪枝、未量化、未重新序列化**，不是初始化ImageNet/COCO权重。V1/V2只比较了loss-best与last；表中轮次不是遍历所有epoch后选出的AP最优。
+| 目录 | 内容 |
+|---|---|
+| [sourcecode/](sourcecode/README.md) | 五套模型、推理/训练/评测/剪枝、数据与归档工具；必要的旧pickle兼容代码 |
+| [runtime/](runtime/README.md) | 训练和模型配置、环境依赖、历史配置快照、搬迁清单 |
+| [logs/](logs/README.md) | 训练/验证/剪枝/同步日志和本次推理检查输出 |
+| [pruning_models_final_20260831/](pruning_models_final_20260831/README.md) | 当前50份权重、完整val结果和来源清单 |
+| `runtime/models/v1_*`至`v5_*` | 原始manifest、独有评测与溯源记录；权重链接到统一P0 |
+| [pretrained_weights/](pretrained_weights/README.md) | 初始化预训练权重，与训练后的original.pt区分 |
+| `runtime/records/completed_experiments/` | 已清理实验的必要来源清单；当前权重与完整val只从统一交付读取 |
 
-## 每组目录
+代码已集中到sourcecode；60份配置和487份日志已归位，31份不再使用的旧VGG/SimpleGrid/一次性脚本已移除。原有证据路径通过相对链接兼容，避免破坏哈希清单。根目录只保留必要的Python包兼容入口`__init__.py`，它保证旧权重中的模块名仍可加载。
 
-```text
-vX_model/
-├── model.py                 # 模型代码/专属工厂；SSD共用未改动的MultiBox实现
-├── infer.py                 # 单图推理，输出原图坐标JSON
-├── validate.py              # 固定完整val的统一COCO评测
-├── train.py + train.yaml    # 显式重跑入口；新输出位置，不覆盖历史训练
-├── weights/
-│   ├── original.md          # 原权重身份、哈希、来源与精度说明
-│   └── original.pt          # 仅下载完成且校验通过后出现
-├── training/                # 原始逐轮日志、服务器配置、provenance
-├── validation/              # 原始metrics、GT与detections
-└── manifest.json            # 本目录每个交付文件的来源/大小/SHA-256
-```
+## 五套模型
 
-V4/V5另有 `registry.py` 和 `configs/`。共享SSD、数据、评分、训练包及工具均已收进本模型库，不复制五份。旧YOLO pickle模块名由`compat.py`在加载前注册兼容别名，根目录不再保留`vision_*`包。请通过模型库入口加载旧权重，勿直接裸调用未注册的`torch.load`。
+| 模型 | 原始档案 | 推理入口（P0–P9） |
+|---|---|---|
+| vgg19_ssd | [V1](runtime/models/v1_vgg19_ssd/README.md) | [infer.py](sourcecode/v1_vgg19_ssd/infer.py) |
+| resnet50_ssd | [V2](runtime/models/v2_resnet50_ssd/README.md) | [infer.py](sourcecode/v2_resnet50_ssd/infer.py) |
+| yolo26_native | [V3](runtime/models/v3_yolo26_native/README.md) | [infer.py](sourcecode/v3_yolo26_native/infer.py) |
+| yolo26_mnv4 | [V4](runtime/models/v4_yolo26_mnv4/README.md) | [infer.py](sourcecode/v4_yolo26_mnv4/infer.py) |
+| yolo26_effv2s | [V5](runtime/models/v5_yolo26_effv2s/README.md) | [infer.py](sourcecode/v5_yolo26_effv2s/infer.py) |
 
-## 下载与验收
+## 使用
 
 ```bash
-python model_library/tools/sync_model_library.py              # 将已经下载并核验的文件放入模型库
-python model_library/tools/sync_model_library.py --check-only # 只检查；缺文件退出码2，全部文件通过退出码0
+python model_library/sourcecode/v2_resnet50_ssd/infer.py --level 9 --image /absolute/path/image.jpg --device cpu --output model_library/logs/predictions/resnet_p09.json
+python model_library/sourcecode/tools/sync_model_library.py --check-only
 ```
 
-下载仍使用既有 `trained_weights/` / `runs/` 作为暂存，避免打断续传。同步只接受完整文件，使用硬链接（跨文件系统才复制）；不改写checkpoint、不用partial伪装权重。**原权重和原始JSON不要原地编辑**，新实验必须使用新目录。源文件保留，后续单独移除一条硬链接也不会丢失另一份。
+五套模型共50档已通过搬迁后的CPU单图推理及权重SHA256检查。单图输出用于加载验收，不能替代完整COCO指标；本次未重新训练或跑完整val，也没有改写权重和根目录实验数据。
 
-大权重、大型COCO JSON、数据集不提交到Git；本地模型目录与Git源码是两部分交付。Git跟踪manifest、五份权重说明、原始指标、训练日志和配置。状态输出的“文件完整”不等于模型加载、Jetson/TensorRT兼容性已经验证。
+Git跟踪源码、配置、Markdown和小型清单；权重、数据集、大型COCO JSON、缓存、临时下载与日志只保留本地。不要以Git仓库代替完整模型备份。
 
-[训练说明与结果解读](../docs/training/README.md) · [详细实验记录](../docs/training/experiment_records.md) · [安装与复现](../docs/training/reproduce.md) · [迁移/回退说明](../docs/training/repository_layout.md)
+[训练说明](../docs/training/README.md) · [安装与复现](../docs/training/reproduce.md) · [目录调整说明](../docs/training/repository_layout.md) · [文件搬迁清单](runtime/layout_migration.json)
+
+整理验收：[369份权重/评测文件哈希、50档单图推理与84项测试](runtime/layout_verification.json)。
+
+顶层v1至v5目录已移除；重复原始权重改为统一P0的链接，独有记录保存在[原模型溯源目录](runtime/models/README.md)。删除后50档单图推理及84项测试再次通过。
+
+当前版本索引：[ResNet](runtime/current_resnet_models.json) · [YOLO](runtime/current_yolo_models.json)；初始化权重锁文件位于[pretrained_weights](pretrained_weights/pretrained_weights.lock.json)。
+
+第一轮剪枝和ResNet V2原实验目录已按要求删除（包括临时迁移到runtime/experiments的副本）。必要来源JSON与源码快照保留，旧版模型和中间大数据不再保留。当前交付清单中的source路径仅作历史追溯，加载和报表使用checkpoint/artifacts路径。
+
+YOLO V2/V3原实验目录也已清理。当前五组P0–P9全部从统一交付加载；ResNet与YOLO机器索引均在runtime中，指向同一统一交付。必要历史来源JSON、源码快照和日志单独保留，不再保存已清理的实验权重及中间大数据。

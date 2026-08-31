@@ -1,6 +1,6 @@
 # 初始化预训练权重（不是训练完成后的原权重）
 
-五份真实文件统一存放在此；每个模型的`weights/pretrained.*`链接到对应文件。全部已按[原锁文件](../pretrained_weights.lock.json)核验大小和SHA-256，锁文件内容未改。
+五份真实文件统一存放在此；每个模型的`weights/pretrained.*`链接到对应文件。全部已按[原锁文件](pretrained_weights.lock.json)核验大小和SHA-256，锁文件内容未改。
 
 | 实验 | 文件 | 初始化用途 |
 |---|---|---|

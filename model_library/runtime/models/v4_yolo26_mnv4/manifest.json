@@ -1,0 +1,74 @@
+{
+  "id": "V4",
+  "model_id": "yolo26_mnv4",
+  "epoch": 13,
+  "checkpoint": "weights/original.pt",
+  "checkpoint_sha256": "3ed8862fc0064d860cd072c4c410a71d277ebe8061a3c51317b6a6fc0df5b8b6",
+  "evaluation": "runs/vision_pro6000_2gpu/yolo26_mnv4/validation_coco",
+  "readme": "weights/original.md",
+  "input_size": 640,
+  "selection": "training validation fitness best",
+  "metrics": {
+    "AP50_95": 0.633870276011034,
+    "AP50": 0.8608922596309816,
+    "AP75": 0.7565971036709503,
+    "AP_small": 0.3880504656641427,
+    "AP_medium": 0.596293743421055,
+    "AP_large": 0.7681833422447886,
+    "AR_max1": 0.10847719575153728,
+    "AR_max10": 0.5672823978165795,
+    "AR_max100": 0.6820303508598863,
+    "AR_small": 0.46990164711458704,
+    "AR_medium": 0.6485068420654722,
+    "AR_large": 0.8135419436811157,
+    "images": 16473,
+    "ground_truth_boxes": 121644,
+    "detections": 162618
+  },
+  "weight_type": "original_trained_checkpoint_unpruned_unquantized",
+  "historical_staging_checkpoint": "trained_weights/V4_yolo26_mnv4_PRO6000x2_20260828/yolo26_mnv4_epoch13_best.pt",
+  "files": [
+    {
+      "source": "model_library/v4_yolo26_mnv4/weights/original.pt",
+      "path": "weights/original.pt",
+      "sha256": "3ed8862fc0064d860cd072c4c410a71d277ebe8061a3c51317b6a6fc0df5b8b6",
+      "bytes": 42299485,
+      "kind": "checkpoint"
+    },
+    {
+      "source": "runs/vision_pro6000_2gpu/yolo26_mnv4/validation_coco/metrics.json",
+      "path": "validation/metrics.json",
+      "sha256": "ebc7806acb12150f309652fc5027efd08791d0a42f112c3d746f4d35cba768c0",
+      "bytes": 478,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_pro6000_2gpu/yolo26_mnv4/validation_coco/ground_truth.coco.json",
+      "path": "validation/ground_truth.coco.json",
+      "sha256": "4b945da650b7fee180326f2921f7412d00e148a729f31c4b4df7e5f4a1b386fb",
+      "bytes": 35462971,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_pro6000_2gpu/yolo26_mnv4/validation_coco/detections.coco.json",
+      "path": "validation/detections.coco.json",
+      "sha256": "0d4d44c2a51a31e2763fce1e959d3df37675afaf54b0c54872cdbbc53ec7257b",
+      "bytes": 33336125,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_pro6000_2gpu/yolo26_mnv4/args.yaml",
+      "path": "training/args.yaml",
+      "sha256": "f37c389847bccb2ee40b3bef8e3c00337ffc609294be1e7da8e5e36d48eff9c8",
+      "bytes": 1836,
+      "kind": "evidence"
+    },
+    {
+      "source": "runs/vision_pro6000_2gpu/yolo26_mnv4/results.csv",
+      "path": "training/results.csv",
+      "sha256": "a7ab80d5eba204e4a9b9e8b2ff391b38bda72e55a5a88d6550117aba1a27e0be",
+      "bytes": 4315,
+      "kind": "evidence"
+    }
+  ]
+}

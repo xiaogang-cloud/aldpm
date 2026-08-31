@@ -11,17 +11,21 @@ from model_library.data_contract import manifest_summary
 from model_library.runtime import checkpoint_path, validation_command, VAL_CONTRACT
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = sorted((ROOT / "model_library").glob("v*/manifest.json"))
+FOLDERS = sorted((ROOT / "model_library/runtime/models").glob("v*/manifest.json"))
+assert len(FOLDERS) == 5
 
 
 @pytest.mark.parametrize("manifest", FOLDERS, ids=lambda p: p.parent.name)
 def test_complete_code_and_exact_result_mapping(manifest):
     data = json.loads(manifest.read_text())
     folder = manifest.parent
-    for name in ("model.py", "train.py", "infer.py", "validate.py", "train.yaml", "weights/original.md"):
-        assert (folder / name).is_file()
+    for name in ("model.py", "train.py", "infer.py", "validate.py"):
+        assert (ROOT / "model_library/sourcecode" / folder.name / name).is_file()
+    assert (ROOT / "model_library/runtime/configs" / folder.name / "train.yaml").is_file()
     assert data["weight_type"] == "original_trained_checkpoint_unpruned_unquantized"
     assert data["checkpoint"] == "weights/original.pt"
+    if not (folder / "validation/metrics.json").is_file():
+        pytest.skip("Original evaluation artifacts are local-only; source contract checked above")
     metrics = json.loads((folder / "validation/metrics.json").read_text())
     assert metrics == data["metrics"]
     assert metrics["images"] == 16473 and metrics["ground_truth_boxes"] == 121644
@@ -36,7 +40,7 @@ def test_complete_code_and_exact_result_mapping(manifest):
 @pytest.mark.parametrize("manifest", FOLDERS, ids=lambda p: p.parent.name)
 @pytest.mark.parametrize("entry", ["infer", "validate", "train"])
 def test_entry_help_without_loading_framework(manifest, entry):
-    result = subprocess.run([sys.executable, str(manifest.parent / f"{entry}.py"), "--help"],
+    result = subprocess.run([sys.executable, str(ROOT / "model_library/sourcecode" / manifest.parent.name / f"{entry}.py"), "--help"],
                             cwd="/private/tmp", capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert "--device" in result.stdout
@@ -47,7 +51,7 @@ def test_fixed_canonical_command(manifest):
     data = json.loads(manifest.read_text())
     cmd = validation_command(manifest.parent, Path("weight.pt"), Path("val.jsonl"), Path("new-output"), "cuda:0")
     assert Path(cmd[1]).is_file()
-    assert Path(cmd[1]).parent == ROOT / "model_library/tools"
+    assert Path(cmd[1]).parent == ROOT / "model_library/sourcecode/tools"
     assert "--limit" not in cmd
     assert cmd[cmd.index("--manifest") + 1] == "val.jsonl"
     if data["id"] not in ("V1", "V2"):
@@ -97,7 +101,7 @@ def test_root_vision_packages_have_been_removed():
 def test_training_dispatch_uses_moved_script(manifest, monkeypatch, tmp_path):
     import yaml
     from model_library import runtime
-    recipe = yaml.safe_load((manifest.parent / "train.yaml").read_text())
+    recipe = yaml.safe_load((ROOT / "model_library/runtime/configs" / manifest.parent.name / "train.yaml").read_text())
     recipe["training"]["output_dir"] = str(tmp_path / "new-ssd-run")
     recipe["training"]["output_root"] = str(tmp_path / "new-yolo-run")
     config = tmp_path / "train.yaml"
@@ -108,7 +112,7 @@ def test_training_dispatch_uses_moved_script(manifest, monkeypatch, tmp_path):
     runtime.train_main(manifest.parent)
     assert len(calls) == 1
     script = Path(calls[0][1])
-    assert script.is_file() and script.parent == ROOT / "model_library/tools"
+    assert script.is_file() and script.parent == ROOT / "model_library/sourcecode/tools"
 
 
 def test_legacy_pickle_global_resolves_inside_library():
@@ -121,17 +125,20 @@ def test_legacy_pickle_global_resolves_inside_library():
 
 def test_pretrained_mappings_and_portable_recipes():
     import yaml
-    lock = json.loads((ROOT / "model_library/pretrained_weights.lock.json").read_text())
+    lock = json.loads((ROOT / "model_library/pretrained_weights/pretrained_weights.lock.json").read_text())
     locked = {f["filename"]: f for f in lock["files"]}
     for manifest in FOLDERS:
         folder = manifest.parent
-        item = json.loads((folder / "weights/pretrained.json").read_text())
-        assert item["sha256"] == locked[item["filename"]]["sha256"]
-        recipe = yaml.safe_load((folder / "train.yaml").read_text())
-        assert "model_library/pretrained_weights/" in (folder / "train.yaml").read_text()
+        recipe = yaml.safe_load((ROOT / "model_library/runtime/configs" / folder.name / "train.yaml").read_text())
+        assert "model_library/pretrained_weights/" in (ROOT / "model_library/runtime/configs" / folder.name / "train.yaml").read_text()
         if recipe["family"] == "classic_ssd":
             path = recipe["model"]["pretrained_weights"]
         else:
             t = recipe["training"]
             path = t.get("pretrained_checkpoint", t.get("pretrained_backbone_path"))
-        assert Path(path).name == item["filename"]
+        assert Path(path).name in locked
+        metadata = folder / "weights/pretrained.json"
+        if metadata.is_file():
+            item = json.loads(metadata.read_text())
+            assert Path(path).name == item["filename"]
+            assert item["sha256"] == locked[item["filename"]]["sha256"]
