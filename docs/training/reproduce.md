@@ -43,7 +43,7 @@ python model_library/sourcecode/v4_yolo26_mnv4/validate.py \
   --device 0 --output-dir model_library/logs/revalidation/v4_new
 ```
 
-默认固定 `UA-DETRAC/derived/manifests/val.jsonl`，不提供test或limit选项，不允许CPU全量评测。输入manifest的绝对路径可随机器改变，但序列、帧顺序、尺寸、全部GT/ignored标注必须匹配指纹。已核对本机/服务器语义SHA相同：`6fca9eac57f74b8b98d56c1cfc58f50e01f85bce0154d85933460ac795b4a241`。该指纹不等于图像文件内容SHA；图像本体仍必须保持不变。
+默认固定 `datasets/UA-DETRAC/derived/manifests/val.jsonl`，不提供test或limit选项，不允许CPU全量评测。输入manifest的绝对路径可随机器改变，但序列、帧顺序、尺寸、全部GT/ignored标注必须匹配指纹。已核对本机/服务器语义SHA相同：`6fca9eac57f74b8b98d56c1cfc58f50e01f85bce0154d85933460ac795b4a241`。该指纹不等于图像文件内容SHA；图像本体仍必须保持不变。
 
 SSD416/NMS.5、YOLO640/end-to-end；共同score .001、ignored IoA .5、COCO .50:.95/maxDets100。真正评分仍调用原有 `model_library/sourcecode/tools/evaluate_ssd_coco.py` / `model_library/sourcecode/tools/evaluate_yolo_coco.py` 与 `vision_eval`，不复制五套评分逻辑。
 

@@ -8,6 +8,7 @@ from typing import Dict
 import numpy as np
 
 from deploy.ssh_client import SSHConnectionPool
+from utils.system_metrics import parse_tegrastats_power_mw
 
 
 @dataclass
@@ -250,6 +251,7 @@ class InferenceRunner:
         self.pool = pool
         self.remote_ws = remote_workspace or self._detect_workspace()
         self.workspace_subdir = workspace_subdir  # "vgg-19" or "Resnet-50"
+        self._power_sessions: dict[tuple[int, str], float] = {}
 
     def _detect_workspace(self) -> str:
         for nc in self.pool.nodes.values():
@@ -267,6 +269,60 @@ class InferenceRunner:
     def _build_src(self, nc) -> str:
         src_conda, _ = EnvChecker._detect_static(nc)
         return src_conda or "source ~/miniconda3/etc/profile.d/conda.sh"
+
+    def start_power_sampling(self, node_id: int, token: str, interval_ms: int = 100) -> bool:
+        """Start board-input power sampling before queueing/warmup for one request."""
+        if not token.replace("_", "").isalnum():
+            raise ValueError("power sampling token must be alphanumeric")
+        nc = self.pool.get(node_id)
+        if nc is None or not nc.connected:
+            return False
+        log_path = f"/tmp/aldpm_power_{token}.log"
+        pid_path = f"/tmp/aldpm_power_{token}.pid"
+        command = (
+            "if command -v tegrastats >/dev/null 2>&1; then "
+            f"rm -f {log_path} {pid_path}; "
+            f"nohup tegrastats --interval {int(interval_ms)} --logfile {log_path} "
+            f">/dev/null 2>&1 & echo $! > {pid_path}; echo STARTED; "
+            "else echo UNAVAILABLE; fi"
+        )
+        _, output, _ = nc.run(command, timeout=5.0)
+        if "STARTED" in output:
+            self._power_sessions[(node_id, token)] = time.monotonic()
+            return True
+        return False
+
+    def stop_power_sampling(self, node_id: int, token: str, idle_power_mw: float = 0.0) -> dict:
+        """Stop tegrastats and approximate incremental request energy in mJ."""
+        nc = self.pool.get(node_id)
+        started = self._power_sessions.pop((node_id, token), None)
+        if nc is None or not nc.connected or started is None:
+            return {"available": False, "energy_mj": None, "samples": 0}
+        log_path = f"/tmp/aldpm_power_{token}.log"
+        pid_path = f"/tmp/aldpm_power_{token}.pid"
+        command = (
+            f"if test -f {pid_path}; then kill $(cat {pid_path}) >/dev/null 2>&1 || true; fi; "
+            "sleep 0.2; "
+            f"cat {log_path} 2>/dev/null || true; "
+            f"rm -f {log_path} {pid_path}"
+        )
+        _, output, _ = nc.run(command, timeout=5.0)
+        powers = [value for line in output.splitlines()
+                  if (value := parse_tegrastats_power_mw(line)) is not None]
+        elapsed_seconds = max(0.0, time.monotonic() - started)
+        if not powers:
+            return {"available": False, "energy_mj": None, "samples": 0,
+                    "duration_ms": elapsed_seconds * 1000.0}
+        average_power_mw = float(np.mean(powers))
+        energy_mj = max(0.0, average_power_mw - idle_power_mw) * elapsed_seconds
+        return {
+            "available": True,
+            "energy_mj": energy_mj,
+            "samples": len(powers),
+            "average_power_mw": average_power_mw,
+            "idle_power_mw": idle_power_mw,
+            "duration_ms": elapsed_seconds * 1000.0,
+        }
 
     def warmup_async(self, node_id: int, model_name: str) -> "threading.Thread | None":
         """异步预热节点 GPU — 加载模型 + 3 次 dummy forward，在 tick_delay 期间完成"""
@@ -337,12 +393,13 @@ class InferenceRunner:
         frames_done = 0
         map_value = 0.0
         detections = 0
+        payload = {}
         try:
-            import json as _json
             for line in (stdout.split("\n") + stderr.split("\n")):
                 line = line.strip()
                 if line.startswith("{") and "\"avg_inference_ms\"" in line:
-                    j = _json.loads(line)
+                    j = json.loads(line)
+                    payload = j
                     ms = j.get("avg_inference_ms", 0)
                     if ms > 0:
                         latency_ms = float(ms)
@@ -356,6 +413,25 @@ class InferenceRunner:
         if latency_ms == 0.0 and frames_done == 0:
             print(f"  WARN node{node_id} 未返回 avg_inference_ms，使用 catalog 基准延迟")
 
+        def read_coco_artifact(field: str, inline_field: str):
+            inline = payload.get(inline_field)
+            if inline is not None:
+                return inline
+            remote_path = payload.get(field)
+            if not remote_path:
+                return None
+            remote_path = str(remote_path)
+            if not remote_path.startswith("/"):
+                remote_path = f"{sub}/{remote_path}"
+            try:
+                return json.loads(nc.read_text(remote_path))
+            except Exception as exc:
+                print(f"  WARN node{node_id} 无法读取 {field}: {exc}")
+                return None
+
+        coco_ground_truth = read_coco_artifact("coco_ground_truth_path", "coco_ground_truth")
+        coco_detections = read_coco_artifact("coco_detections_path", "coco_detections")
+
         return {
             "success": code == 0,
             "node_id": node_id,
@@ -366,6 +442,9 @@ class InferenceRunner:
             "frames_processed": frames_done,
             "mAP": map_value,
             "detections": detections,
+            "coco_ground_truth": coco_ground_truth,
+            "coco_detections": coco_detections,
+            "result_payload": payload,
             "stdout": stdout[-500:] if stdout else "",
             "stderr": stderr[-500:] if stderr else "",
         }

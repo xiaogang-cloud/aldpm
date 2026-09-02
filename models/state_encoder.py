@@ -107,6 +107,12 @@ class StateEncoder(nn.Module):
             nn.Linear(config.embed_dim, config.embed_dim),
         )
         self.pressure_fuse = nn.Linear(config.embed_dim + 1, config.embed_dim)
+        self.model_encoder = ModelEncoder(config.model_feature_dim, config.hidden_dim)
+        self.model_project = nn.Sequential(
+            nn.Linear(config.hidden_dim, config.embed_dim),
+            nn.ReLU(),
+            nn.Linear(config.embed_dim, config.embed_dim),
+        )
         self.last_attention_output: torch.Tensor | None = None
         self.last_attention_weights: torch.Tensor | None = None
 
@@ -138,7 +144,7 @@ class StateEncoder(nn.Module):
             )
         return temporal, performance, model_candidates
 
-    def forward(self, state: Dict[str, torch.Tensor]) -> torch.Tensor:
+    def forward(self, state: Dict[str, torch.Tensor]) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         temporal, performance, model_candidates = self._build_node_features(state)
         temporal_emb = self.temporal_encoder(temporal)
         performance_emb = self.performance_encoder(performance)
@@ -164,10 +170,12 @@ class StateEncoder(nn.Module):
         pressure_mean = temporal[:, :, -1].mean(dim=1, keepdim=True)    # (B, 1)
         global_out = self.global_proj(pooled)
         global_out = self.pressure_fuse(torch.cat([global_out, pressure_mean], dim=-1))
+        model_out = self.model_project(self.model_encoder(model_candidates))
 
         self.last_attention_weights["pool_gate"] = attn_w
-        return node_out, global_out
+        return node_out, model_out, global_out
 
     def encode_with_attention(self, state: Dict[str, torch.Tensor]) -> Tuple[torch.Tensor, torch.Tensor]:
-        embedding = self.forward(state)
+        node_out, model_out, global_out = self.forward(state)
+        embedding = (node_out, model_out, global_out)
         return embedding, self.last_attention_output

@@ -85,9 +85,9 @@ def run(args):
                       macs_convention="conv/linear and attention-matmul MACs, batch1, deployed YOLO one2one branch; FLOPs=2*MACs; excludes elementwise/BN/pooling/decode/NMS",
                       baseline_macs=base_macs, baseline_parameters=base_parameters)
         write_json(run_dir / "status.json", report)
-        selected = train_records(ROOT / "UA-DETRAC/derived/manifests/train.jsonl", args.calibration_images)
+        selected = train_records(ROOT / "datasets/UA-DETRAC/derived/manifests/train.jsonl", args.calibration_images)
         write_json(run_dir / "calibration.json", {"split": "train", "records": selected,
-                   "manifest_sha256": sha256(ROOT / "UA-DETRAC/derived/manifests/train.jsonl")})
+                   "manifest_sha256": sha256(ROOT / "datasets/UA-DETRAC/derived/manifests/train.jsonl")})
         print(f"{args.model_id}: safe capacity {pilot['feasible_reduction']:.1%}, final exploratory target {maximum:.1%}", flush=True)
         history = []
         previous_macs = base_macs

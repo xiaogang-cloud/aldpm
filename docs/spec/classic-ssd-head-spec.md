@@ -95,7 +95,7 @@ python model_library/v2_resnet50_ssd/train.py --device cuda:0
 
 ```bash
 python model_library/tools/evaluate_ssd_coco.py \
-  --manifest UA-DETRAC/derived/manifests/val.jsonl \
+  --manifest datasets/UA-DETRAC/derived/manifests/val.jsonl \
   --checkpoint runs/vision/vgg19_ssd_v1/best.pt \
   --output-dir runs/vision/vgg19_ssd_v1/validation_coco --device cuda:0
 ```

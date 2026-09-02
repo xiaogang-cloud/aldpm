@@ -13,7 +13,11 @@
 | `model_library/pretrained_weights/` | 初始化权重及不可变锁文件 |
 | `model_library/pruning_models_final_20260831/` | 统一 50 档权重及完整验证证据 |
 | `model_library/logs/` | 训练、验证日志；原根目录实验记录位于 `root_vision_runs/` |
-| `UA-DETRAC/` | 本地训练和验证数据，未删除 |
+| `datasets/UA-DETRAC/` | 本地训练和验证数据，未删除 |
+| `datasets/MIO-TCD/` | MIO-TCD Localization 下载包及解压后的原始/派生数据（当前按实际存在内容为准） |
+
+所有本地数据集统一放在仓库根目录的 `datasets/` 下。代码和当前训练配置不得再直接引用旧的
+根目录 `UA-DETRAC/` 或 `MIO-TCD/`；历史实验日志中的服务器绝对路径保留原样用于溯源。
 
 `sourcecode` 包含当前全部视觉实现，但开始训练仍需要数据、初始化权重、配置、身份清单和视觉环境。入口为各组 `sourcecode/v*/train.py`，默认新结果写入 `model_library/logs/runs/`，拒绝覆盖已有结果。
 

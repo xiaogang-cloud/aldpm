@@ -106,6 +106,7 @@ def test_manifest_keeps_all_boxes_flip_empty_and_variable_sizes(tmp_path):
         Image.new("RGB", (width, height)).save(path)
         records.append(dict(image_path=str(path), width=width, height=height,
                             boxes=[[130, 130, 142, 142], [146, 146, 158, 158]] if index == 0 else [],
+                            labels=[1, 2] if index == 0 else [],
                             ignored=[], sequence="test", file_name=path.name))
     manifest = tmp_path / "train.jsonl"
     manifest.write_text("\n".join(json.dumps(r) for r in records))
@@ -114,10 +115,22 @@ def test_manifest_keeps_all_boxes_flip_empty_and_variable_sizes(tmp_path):
     assert image.shape == (3, 416, 416) and 0 <= image.min() <= image.max() <= 1
     torch.testing.assert_close(target["boxes"],
                                torch.tensor([[274., 130., 286., 142.], [258., 146., 270., 158.]]))
-    assert target["labels"].tolist() == [1, 1]
+    assert target["labels"].tolist() == [1, 2]
     assert dataset[1][1]["boxes"].shape == (0, 4)
     images, targets = detection_collate([dataset[0], dataset[1]])
     assert len(images) == len(targets) == 2 and images[1].shape == (3, 60, 80)
+
+
+def test_two_foreground_classes_build_three_class_multibox_head():
+    config = config_for("vgg19_ssd")
+    config["input_size"] = [64, 64]
+    config["dataset"]["class_names"] = ["car", "other_motor_vehicle"]
+    model = build_from_config(config, initialize_backbone=False).eval()
+    with torch.no_grad():
+        images, _ = model.detector.transform([torch.rand(3, 64, 64)])
+        features = list(model.detector.backbone(images.tensors).values())
+        raw = model.detector.head(features)
+    assert raw["cls_logits"].shape[-1] == 3  # background + two foreground classes
 
 
 def test_reject_legacy_checkpoint_and_changed_resume_contract(tmp_path):

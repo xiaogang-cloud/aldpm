@@ -17,9 +17,9 @@ detection_head:
 scale: m
 input_size: [640, 640]
 dataset:
-  source_root: UA-DETRAC/train
-  derived_root: UA-DETRAC/derived
-  data_yaml: UA-DETRAC/derived/detrac.yaml
+  source_root: datasets/UA-DETRAC/train
+  derived_root: datasets/UA-DETRAC/derived
+  data_yaml: datasets/UA-DETRAC/derived/detrac.yaml
   split_seed: 20260828
   validation_fraction: 0.2
 training:

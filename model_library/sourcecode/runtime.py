@@ -91,7 +91,7 @@ def validation_command(folder, checkpoint, manifest, output_dir, device, batch_s
 def validate_main(folder):
     parser = argparse.ArgumentParser(description="Full canonical validation on the fixed val split only (never test).")
     parser.add_argument("--checkpoint", type=Path)
-    parser.add_argument("--manifest", type=Path, default=ROOT / "UA-DETRAC/derived/manifests/val.jsonl")
+    parser.add_argument("--manifest", type=Path, default=ROOT / "datasets/UA-DETRAC/derived/manifests/val.jsonl")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--device", required=True)
     parser.add_argument("--batch-size", type=int, default=1)

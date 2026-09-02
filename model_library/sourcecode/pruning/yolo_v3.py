@@ -93,8 +93,8 @@ def initialize(portfolio, old):
         assert sha256(dest) == sha256(source)
         rows = [json.loads(x) for x in dest.read_text().splitlines()]
         assert len(rows) == expected
-    train = ROOT / "UA-DETRAC/derived/manifests/train.jsonl"
-    val = ROOT / "UA-DETRAC/derived/manifests/val.jsonl"
+    train = ROOT / "datasets/UA-DETRAC/derived/manifests/train.jsonl"
+    val = ROOT / "datasets/UA-DETRAC/derived/manifests/val.jsonl"
     assert manifest_summary(val) == VAL_CONTRACT
     provenance = json.loads((old / "manifests/data_verified.json").read_text())
     assert manifest_summary(train) == provenance["train"]
@@ -119,7 +119,7 @@ def initialize(portfolio, old):
 def evaluate(portfolio, model_id, checkpoint, expected_sha, tag, formal=True, activity_path=None, batch_size=None):
     if sha256(checkpoint) != expected_sha:
         raise ValueError("Untrusted checkpoint")
-    manifest = ROOT / "UA-DETRAC/derived/manifests/val.jsonl" if formal else portfolio / "manifests/probe.jsonl"
+    manifest = ROOT / "datasets/UA-DETRAC/derived/manifests/val.jsonl" if formal else portfolio / "manifests/probe.jsonl"
     output = portfolio / ("validation" if formal else "experiments/probes") / tag
     marker = output / "verified_artifacts.json"
     if marker.exists():

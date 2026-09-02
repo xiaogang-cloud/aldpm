@@ -36,7 +36,7 @@ def test_spread_is_distinct_and_cost_ordered():
 def test_real_raw_proposal_and_replay(family_index):
     torch.set_num_threads(2)
     p = ROOT / "model_library/pruning_models_final_20260831"
-    if not (p / "manifest.json").is_file() or not (ROOT / "UA-DETRAC/derived/manifests/train.jsonl").is_file():
+    if not (p / "manifest.json").is_file() or not (ROOT / "datasets/UA-DETRAC/derived/manifests/train.jsonl").is_file():
         pytest.skip("Real weight/data integration check requires local experiment artifacts")
     originals = [r for r in json.loads((p / "manifest.json").read_text())["models"]
                  if r["model_id"].startswith("yolo26_") and r["level"] == 0]
@@ -46,7 +46,7 @@ def test_real_raw_proposal_and_replay(family_index):
                   checkpoint_sha256=row["checkpoint"]["sha256"])
     view = RawDetector(load_original(p, record, "cpu"), record["model_id"]).eval().requires_grad_(True)
     before = fingerprint(view.network)
-    rows = [json.loads(next((ROOT / "UA-DETRAC/derived/manifests/train.jsonl").open()))]
+    rows = [json.loads(next((ROOT / "datasets/UA-DETRAC/derived/manifests/train.jsonl").open()))]
     scores, losses = taylor_scores(view, rows, "cpu", 64)
     assert losses and fingerprint(view.network) == before
     if hasattr(view.network, "criterion"):

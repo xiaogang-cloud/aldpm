@@ -97,7 +97,7 @@ def main():
                     raise ValueError("Finetuned pilot collapsed; stop before deeper recovery")
                 run(tag + "_canonical_val", "evaluate_pruned_candidate.py", [
                     "--checkpoint", training / "finetuned.pt", "--sha256", trained["checkpoint_sha256"],
-                    "--model-id", model_id, "--manifest", ROOT / "UA-DETRAC/derived/manifests/val.jsonl",
+                    "--model-id", model_id, "--manifest", ROOT / "datasets/UA-DETRAC/derived/manifests/val.jsonl",
                     "--output-dir", out / "validation" / tag, "--device", "cuda:0",
                     "--batch-size", "32" if model_id == "yolo26_native" else "16", "--workers", "4"])
                 validation = out / "validation" / tag

@@ -88,7 +88,7 @@ def evaluate(portfolio, row, tag, batch=16, formal=False):
         for name, digest in proof['files'].items():
             assert sha256(output/name) == digest
         return proof['metrics']
-    manifest = ROOT/'UA-DETRAC/derived/manifests/val.jsonl' if formal else portfolio/'manifests/probe.jsonl'
+    manifest = ROOT/'datasets/UA-DETRAC/derived/manifests/val.jsonl' if formal else portfolio/'manifests/probe.jsonl'
     command = [sys.executable, '-u', __file__, '--portfolio', str(portfolio), '--evaluate',
                '--checkpoint', str(portfolio/row['checkpoint']), '--sha256', row['checkpoint_sha256'],
                '--manifest', str(manifest), '--output', str(output), '--batch', str(batch)]
@@ -110,7 +110,7 @@ def main(args):
     config = json.loads((p/'manifests/config.json').read_text())
     assert config['gradient_updates'] == 0 and not config['bn_recalibration']
     assert (p/'manifests/data_verified.json').exists(), 'Image-byte and annotation verification required before launch'
-    assert manifest_summary(ROOT/'UA-DETRAC/derived/manifests/val.jsonl') == VAL_CONTRACT
+    assert manifest_summary(ROOT/'datasets/UA-DETRAC/derived/manifests/val.jsonl') == VAL_CONTRACT
     torch.set_num_threads(4)
     torch.manual_seed(42)
     torch.backends.cudnn.allow_tf32 = False

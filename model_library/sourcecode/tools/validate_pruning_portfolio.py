@@ -55,7 +55,7 @@ def main():
         parser.error("NVIDIA CUDA unavailable; this is not a local CPU smoke entry")
     from model_library.data_contract import manifest_summary
     from model_library.runtime import VAL_CONTRACT
-    manifest = ROOT / "UA-DETRAC/derived/manifests/val.jsonl"
+    manifest = ROOT / "datasets/UA-DETRAC/derived/manifests/val.jsonl"
     if manifest_summary(manifest) != VAL_CONTRACT:
         parser.error("canonical validation split fingerprint changed")
     inventory = json.loads((args.portfolio / "candidate_inventory.json").read_text())

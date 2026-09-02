@@ -212,18 +212,34 @@ def group_importance(group, graph, scores):
 
 def train_records(manifest, count, seed=42):
     records = [json.loads(line) for line in Path(manifest).read_text().splitlines() if line.strip()]
+    if count <= 0:
+        raise ValueError("count must be positive")
+    if count > len(records):
+        raise ValueError("cannot select more calibration records than the manifest contains")
     grouped = {}
     for record in records:
         grouped.setdefault(record["sequence"], []).append(record)
     rng = random.Random(seed)
     sequences = list(grouped)
     rng.shuffle(sequences)
+    for sequence in sequences:
+        rng.shuffle(grouped[sequence])
     selected = []
+    offsets = {sequence: 0 for sequence in sequences}
     while len(selected) < count:
         for sequence in sequences:
-            selected.append(rng.choice(grouped[sequence]))
+            offset = offsets[sequence]
+            if offset >= len(grouped[sequence]):
+                continue
+            selected.append(grouped[sequence][offset])
+            offsets[sequence] = offset + 1
             if len(selected) == count:
                 break
+        else:
+            if all(offsets[sequence] >= len(grouped[sequence]) for sequence in sequences):
+                break
+    if len(selected) != count:
+        raise RuntimeError("failed to select the requested number of unique calibration records")
     return selected
 
 
@@ -234,8 +250,13 @@ def detection_loss(model, model_id, record, device, size):
         image = image.convert("RGB")
         if model_id.endswith("_ssd"):
             tensor = to_tensor(image).to(device)
+            labels = record.get("labels", [1] * len(record["boxes"]))
+            if len(labels) != len(record["boxes"]):
+                raise ValueError("manifest labels/boxes length mismatch")
             target = {"boxes": torch.tensor(record["boxes"], device=device, dtype=torch.float32).reshape(-1, 4),
-                      "labels": torch.ones(len(record["boxes"]), device=device, dtype=torch.long)}
+                      "labels": torch.tensor(labels, device=device, dtype=torch.long).reshape(-1)}
+            if target["labels"].numel() and int(target["labels"].min()) < 1:
+                raise ValueError("SSD foreground labels must be one-based")
             losses = model.loss_dict([tensor], [target])
             return sum(losses.values())
         import numpy as np
@@ -251,8 +272,14 @@ def detection_loss(model, model_id, record, device, size):
         boxes[:, 0::2] = boxes[:, 0::2] * ratio + left
         boxes[:, 1::2] = boxes[:, 1::2] * ratio + top
         xywh = torch.cat(((boxes[:, :2] + boxes[:, 2:]) / 2, boxes[:, 2:] - boxes[:, :2]), 1) / size
+        labels = record.get("labels", [1] * len(record["boxes"]))
+        if len(labels) != len(record["boxes"]):
+            raise ValueError("manifest labels/boxes length mismatch")
+        class_ids = torch.tensor(labels, device=device, dtype=torch.float32).reshape(-1, 1) - 1
+        if class_ids.numel() and float(class_ids.min()) < 0:
+            raise ValueError("YOLO manifest labels must be one-based")
         batch = {"img": tensor, "batch_idx": torch.zeros(len(boxes), device=device),
-                 "cls": torch.zeros((len(boxes), 1), device=device), "bboxes": xywh}
+                 "cls": class_ids, "bboxes": xywh}
         if isinstance(model.args, dict):
             model.args = SimpleNamespace(**model.args)
         # BN remains eval during importance scoring; only Detect takes its

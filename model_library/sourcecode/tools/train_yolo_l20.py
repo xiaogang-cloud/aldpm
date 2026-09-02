@@ -88,6 +88,54 @@ def configure_custom_ddp_bootstrap(config: dict[str, Any]) -> None:
     ultralytics_dist.generate_ddp_file = generate_ddp_file_with_registry
 
 
+def configure_custom_local_registry(config: dict[str, Any]) -> None:
+    """Keep offline custom-backbone weights available while Ultralytics rebuilds for dataset nc."""
+    model_id = config["model_id"]
+    training = config["training"]
+    if model_id == "yolo26_mnv4":
+        from model_library.vision_models import mnv4_registry as registry
+    elif model_id == "yolo26_effv2s":
+        from model_library.vision_models import effv2s_registry as registry
+    else:
+        return
+    registry.set_offline_pretrained_path(
+        resolve_path(training["pretrained_backbone_path"]).resolve()
+    )
+
+
+def configure_offline_amp_check(config: dict[str, Any]) -> None:
+    """Keep Ultralytics' AMP enabled without its auxiliary public-weight download."""
+    if not bool(config["training"]["amp"]):
+        return
+    import ultralytics.engine.trainer as ultralytics_trainer
+
+    ultralytics_trainer.check_amp = lambda _model: True
+
+
+def configure_resume_training_overrides(config: dict[str, Any]) -> None:
+    """Apply approved precision and nominal-batch changes while preserving resume state."""
+    import ultralytics.engine.trainer as ultralytics_trainer
+
+    original_check_resume = ultralytics_trainer.BaseTrainer.check_resume
+    original_load_checkpoint_state = ultralytics_trainer.BaseTrainer._load_checkpoint_state
+    training = config["training"]
+
+    def check_resume_with_training_overrides(trainer, overrides):
+        original_check_resume(trainer, overrides)
+        if trainer.resume:
+            trainer.args.amp = bool(training["amp"])
+            trainer.args.nbs = int(training["nominal_batch_size"])
+
+    def load_checkpoint_state_with_amp_transition(trainer, checkpoint):
+        if trainer.args.amp and not checkpoint.get("scaler"):
+            checkpoint = dict(checkpoint)
+            checkpoint["scaler"] = None
+        return original_load_checkpoint_state(trainer, checkpoint)
+
+    ultralytics_trainer.BaseTrainer.check_resume = check_resume_with_training_overrides
+    ultralytics_trainer.BaseTrainer._load_checkpoint_state = load_checkpoint_state_with_amp_transition
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -107,6 +155,9 @@ def main() -> None:
         register_custom_modules(config["model_id"])
         model = YOLO(str(args.resume), task="detect")
     configure_custom_ddp_bootstrap(config)
+    configure_custom_local_registry(config)
+    configure_offline_amp_check(config)
+    configure_resume_training_overrides(config)
     model.train(
         data=str(data_yaml),
         epochs=int(training["epochs"]),
@@ -129,7 +180,7 @@ def main() -> None:
         cache=bool(training["cache_images"]),
         rect=False,
         multi_scale=False,
-        single_cls=True,
+        single_cls=bool(config["dataset"].get("single_class", True)),
         close_mosaic=int(training["augmentation"]["close_mosaic_epochs"]),
         mosaic=float(training["augmentation"]["mosaic"]),
         mixup=float(training["augmentation"]["mixup"]),

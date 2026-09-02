@@ -47,7 +47,7 @@ python model_library/sourcecode/v2_resnet50_ssd/infer.py --level 9 --image /abso
 python -m pytest -q model_library/sourcecode/tests -o cache_dir=model_library/runtime/cache/pytest
 ```
 
-训练仍需要 `model_library/runtime/configs/` 的配方、`runtime/models/` 的五份身份清单、`model_library/pretrained_weights/` 的初始化权重、根目录 `UA-DETRAC/` 数据及已安装的视觉依赖；`sourcecode` 是代码入口，不是包含所有资产的独立副本。根目录 PPO 调度代码和它的依赖保持原样。
+训练仍需要 `model_library/runtime/configs/` 的配方、`runtime/models/` 的五份身份清单、`model_library/pretrained_weights/` 的初始化权重、`datasets/UA-DETRAC/` 数据及已安装的视觉依赖；`sourcecode` 是代码入口，不是包含所有资产的独立副本。根目录 PPO 调度代码和它的依赖保持原样。
 
 框架缓存写入 `model_library/runtime/cache/`。YOLO V3 剪枝的历史探针图像哈希清单保存在 `runtime/records/data/train_files_sha256.json`，不再依赖临时目录；该历史流程还需显式提供原实验材料，不是新训练入口。
 

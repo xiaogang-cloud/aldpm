@@ -1,0 +1,61 @@
+# Portable rerun recipe; recorded original server config is in runtime/records/.
+model_id: yolo26_native
+family: yolo26
+task: two_class_car_vs_other_motor_vehicle_detection
+backbone:
+  name: c3k2_sppf_c2psa
+  implementation: ultralytics/ultralytics
+  source_commit: 4b39631bbd59ebc9fb71d2fc524549809b278a1e
+neck: yolo26_fpn_pan
+detection_head:
+  name: yolo26_end2end_detect
+  end2end: true
+  reg_max: 1
+scale: m
+input_size: [640, 640]
+dataset:
+  source_root: datasets/MIO-TCD/raw/MIO-TCD-Localization
+  derived_root: datasets/MIO-TCD/derived/car_vs_other_motor_vehicle
+  class_names: [car, other_motor_vehicle]
+  single_class: false
+  data_yaml: datasets/MIO-TCD/derived/car_vs_other_motor_vehicle/miotcd_binary.yaml
+  split_seed: 20260901
+  validation_fraction: 0.2
+training:
+  hardware: 2x_rtx_pro_6000_single_gpu_per_process_no_ddp
+  device: assigned_at_launch
+  pretrained_checkpoint: model_library/pretrained_weights/yolo26m.pt
+  epochs: 30
+  batch_size: 128
+  nominal_batch_size: 128
+  workers: 8
+  optimizer: AdamW
+  learning_rate: 0.001
+  minimum_lr_ratio: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  cosine_scheduler: true
+  amp: true
+  tf32: true
+  deterministic: true
+  seed: 42
+  cache_images: false
+  early_stopping_patience: 20
+  save_period: 10
+  output_root: model_library/logs/miotcd_binary
+  max_concurrent_trainers_per_gpu: 1
+  augmentation:
+    mosaic: 1.0
+    close_mosaic_epochs: 10
+    mixup: 0.0
+    horizontal_flip: 0.5
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+    perspective: 0.0
+status: ready_2x_pro6000_not_started

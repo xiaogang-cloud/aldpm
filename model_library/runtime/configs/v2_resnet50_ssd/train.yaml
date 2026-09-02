@@ -11,7 +11,7 @@ detection_head:
   name: torchvision_ssd_multibox
   anchor_scales: [0.04, 0.16, 0.40, 0.80]
 dataset:
-  derived_root: UA-DETRAC/derived
+  derived_root: datasets/UA-DETRAC/derived
 training:
   epochs: 16
   batch_size: 256

@@ -57,6 +57,18 @@ class NodeConnection:
         code, out, _ = self.run(f"test -f {remote_path} && echo YES || echo NO")
         return "YES" in out
 
+    def read_text(self, remote_path: str) -> str:
+        """Read one explicitly named remote artifact over SFTP."""
+        if not self.connected or self._client is None:
+            raise ConnectionError("node is not connected")
+        sftp = self._client.open_sftp()
+        try:
+            with sftp.open(remote_path, "r") as stream:
+                value = stream.read()
+                return value.decode("utf-8") if isinstance(value, bytes) else value
+        finally:
+            sftp.close()
+
     def close(self):
         if self._client:
             self._client.close()

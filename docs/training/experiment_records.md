@@ -76,7 +76,7 @@ V2 SSD 本次实际环境为 torch `2.8.0+cu128` / torchvision `0.23.0+cu128`，
 
 本节只记录 canonical validation，不把 Ultralytics 训练期内部 mAP 抄入统一评测表，也不使用 test 集。固定标准如下：
 
-- 数据：`UA-DETRAC/derived/manifests/val.jsonl`，12 个完整 sequence，16,473 张图，121,644 个 vehicle GT；原图坐标，单类别 `vehicle`。
+- 数据：`datasets/UA-DETRAC/derived/manifests/val.jsonl`，12 个完整 sequence，16,473 张图，121,644 个 vehicle GT；原图坐标，单类别 `vehicle`。
 - checkpoint：V2 SSD比较第3轮loss best与第16轮last后，按COCO AP50-95选第16轮，SHA-256 `81f4249e596d0a68dc12108bd507e8b02e144b20e0fb72827ad7852d85fb3d03`；仅代表这两个已评测候选中更优，非全部16轮最优。V3–V5使用训练期validation fitness选出的best.pt：V3第14轮SHA-256 `6512955bc4c0b26257c23313d67b504f2ce1066cb4d050f71d33b21f560b5048`，V4第13轮SHA-256 `3ed8862fc0064d860cd072c4c410a71d277ebe8061a3c51317b6a6fc0df5b8b6`，V5第6轮（内部epoch=5）SHA-256 `39285d77d53721fb4058c6496285dd5e6a9e39819d16971db5c669151c392b5c`。
 - 推理：V2 SSD为416×416、FP32，实际执行NMS0.5，NMS前每类topk1000；V3–V5为640×640。共同score threshold为0.001、每图最多100个detection。YOLO26 end-to-end路径跳过传统NMS，不能把传入阈值表述为该路径实际执行了NMS。
 - ignored region：若 detection 自身面积被 ignored region 覆盖的 IoA `>= 0.5`，则在 COCOeval 前过滤。

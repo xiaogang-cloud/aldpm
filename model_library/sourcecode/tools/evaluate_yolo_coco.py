@@ -23,7 +23,7 @@ if str(ROOT) not in sys.path:
 from model_library.vision_eval import CocoDetectionEvaluator, ImageRecord
 from model_library.vision_eval.batching import ordered_batches
 from model_library.vision_eval.detrac import (
-    filter_ignored_predictions,
+    filter_ignored_labeled_predictions,
     load_detrac_frames,
     load_detrac_manifest_frames,
 )
@@ -91,7 +91,8 @@ def main() -> None:
         if args.limit <= 0:
             parser.error("--limit must be positive")
         frames = frames[: args.limit]
-    evaluator = CocoDetectionEvaluator(max_detections=args.max_detections)
+    categories = {int(class_id) + 1: str(name) for class_id, name in model.names.items()}
+    evaluator = CocoDetectionEvaluator(categories=categories, max_detections=args.max_detections)
     started = time.monotonic()
 
     def load(item):
@@ -119,13 +120,10 @@ def main() -> None:
                     boxes = result.boxes.xyxy.detach().cpu().tolist()
                     scores = result.boxes.conf.detach().cpu().tolist()
                     class_ids = [int(value) for value in result.boxes.cls.detach().cpu().tolist()]
-                if any(class_id != 0 for class_id in class_ids):
-                    raise RuntimeError(
-                        "the UA-DETRAC experiment requires a one-class checkpoint with class index 0"
-                    )
-                boxes, scores = filter_ignored_predictions(
+                boxes, scores, class_ids = filter_ignored_labeled_predictions(
                     boxes,
                     scores,
+                    class_ids,
                     frame.ignored_regions,
                     ioa_threshold=args.ignore_ioa,
                 )
@@ -137,9 +135,10 @@ def main() -> None:
                         file_name=f"{frame.sequence}/{frame.image_path.name}",
                     ),
                     ground_truth_boxes=frame.boxes,
+                    ground_truth_labels=frame.labels,
                     prediction_boxes=boxes,
                     prediction_scores=scores,
-                    prediction_labels=[1] * len(boxes),
+                    prediction_labels=[class_id + 1 for class_id in class_ids],
                 )
         completed = batch[-1][0]
         if completed - last_progress >= 500 or completed == len(frames):

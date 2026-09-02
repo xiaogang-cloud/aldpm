@@ -86,7 +86,7 @@ def test_val_fingerprint_ignores_host_prefix_only(tmp_path):
 
 
 def test_local_val_matches_audited_server_contract():
-    path = ROOT / "UA-DETRAC/derived/manifests/val.jsonl"
+    path = ROOT / "datasets/UA-DETRAC/derived/manifests/val.jsonl"
     if not path.exists():
         pytest.skip("dataset is an external artifact")
     assert manifest_summary(path) == VAL_CONTRACT

@@ -35,6 +35,7 @@ aldpm/
 ├── app.py                # Interactive simulation dashboard
 ├── val.py                # Validation & rollout visualization
 ├── model_library/       # Detector source, public configs and dependency lock
+├── datasets/            # All local datasets (UA-DETRAC and MIO-TCD)
 ├── docs/training/       # Training guide and canonical experiment results
 ├── models/
 │   ├── policy.py         # Actor-Critic networks

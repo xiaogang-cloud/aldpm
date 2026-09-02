@@ -64,7 +64,7 @@ def main() -> None:
             parts = command.split()
             node_id = int(parts[1])
             intensity = float(parts[2]) if len(parts) > 2 else 1.0
-            env.dispatch(node_id, intensity)
+            env.dispatch(node_id, model_id=0, intensity=intensity)
             print(f"queued dispatch for node {node_id} with intensity {intensity:.3f}")
             continue
         state, reward, done, info = env.tick()

@@ -2,6 +2,13 @@
 
 先看[模型库](../../model_library/README.md)选模型；想查全部参数和原始指标，看[实验记录](experiment_records.md)；要实际运行，看[安装与复现](reproduce.md)。历史失败尝试不混入正式结果。
 
+PPO调度器的3块Orin Nano simulation、30个联合动作和恢复微调流程见
+[scheduler_simulation.md](scheduler_simulation.md)。
+ResNet-50 SSD 十模型 PPO 的完整调参与当前通过门禁的仿真权重见
+[resnet50_scheduler_tuning.md](resnet50_scheduler_tuning.md)。
+本机Apple MPS的20k-step链路验证见
+[PPO MPS预训练smoke](../experiments/ppo_mps_pretrain_smoke_2026-09-01.md)。
+
 ## 已完成的实验
 
 | 模型 | 实际训练 | 硬件与batch | 选定原权重 | 统一val AP50-95 |

@@ -7,6 +7,7 @@ import torch
 
 from models.policy import Actor, Critic
 from env.simulation_env import SimulationConfig, SimulationEnv
+from utils.device import resolve_torch_device
 from models.state_encoder import StateEncoder, StateEncoderConfig
 from utils.tensor_utils import build_state_tensor
 from utils.checkpoint import load_checkpoint
@@ -32,15 +33,16 @@ def main():
     parser.add_argument("--episodes", type=int, default=3)
     parser.add_argument("--max-steps", type=int, default=100)
     parser.add_argument("--cuda", action="store_true")
+    parser.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
     args = parser.parse_args()
 
-    device = torch.device("cuda" if torch.cuda.is_available() and args.cuda else "cpu")
+    device = resolve_torch_device(args.device, allow_cuda=args.cuda)
     print(f"device={device}")
     if torch.cuda.is_available():
         print(f"cuda_name={torch.cuda.get_device_name(0)}")
 
     num_nodes = 3
-    num_models = 12
+    num_models = 10
 
     env = SimulationEnv(
         SimulationConfig(
@@ -97,12 +99,13 @@ def main():
 
             while not done and episode_length < args.max_steps:
                 state_tensor = build_state_tensor(state, device)
-                node_emb, model_emb = encoder(state_tensor)
-                node_logits, model_logits = actor(node_emb, model_emb)
-                node_probs = torch.softmax(node_logits, dim=-1)
-                model_probs = torch.softmax(model_logits, dim=-1)
-                node_id = int(torch.argmax(node_probs, dim=-1).item())
-                model_id = int(torch.argmax(model_probs, dim=-1).item())
+                node_emb, model_emb, global_emb = encoder(state_tensor)
+                joint_logits = actor(node_emb, model_emb, global_emb)
+                node_probs, model_probs = actor.marginal_probabilities(joint_logits)
+                joint_action = torch.argmax(joint_logits, dim=-1)
+                node_action, model_action = actor.decode_action(joint_action)
+                node_id = int(node_action.item())
+                model_id = int(model_action.item())
                 action_counts[node_id] += 1
 
                 print(

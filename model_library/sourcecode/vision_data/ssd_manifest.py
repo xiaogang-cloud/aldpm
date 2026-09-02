@@ -15,6 +15,13 @@ class SSDManifestDataset(SimpleGridManifestDataset):
         if (width, height) != (record["width"], record["height"]):
             raise ValueError(f"manifest/image dimensions differ: {record['image_path']}")
         boxes = torch.tensor(record["boxes"], dtype=torch.float32).reshape(-1, 4)
+        labels = torch.tensor(
+            record.get("labels", [1] * len(boxes)), dtype=torch.int64
+        ).reshape(-1)
+        if len(labels) != len(boxes):
+            raise ValueError("manifest labels/boxes length mismatch")
+        if len(labels) and int(labels.min()) < 1:
+            raise ValueError("SSD foreground labels must start at 1; 0 is background")
         if not torch.isfinite(boxes).all():
             raise ValueError("non-finite ground-truth box")
         if boxes.numel():
@@ -29,7 +36,7 @@ class SSDManifestDataset(SimpleGridManifestDataset):
             image = self.color_jitter(image)
         return F.to_tensor(image), {
             "boxes": boxes,
-            "labels": torch.ones(len(boxes), dtype=torch.int64),
+            "labels": labels,
         }
 
 

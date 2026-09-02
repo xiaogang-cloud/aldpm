@@ -1,0 +1,9 @@
+{
+  "note": "Schema example only. Export the actual safe prunable roots from the selected detector before a formal run.",
+  "layers": [
+    {"name": "backbone.stage1.conv", "layer_type": "conv2d", "in_channels": 64, "out_channels": 128, "stride": 2, "kernel_size": 3, "weight_size": 73728, "flops_g": 8.2, "max_prune_ratio": 0.25, "min_channels": 64, "channel_multiple": 8},
+    {"name": "backbone.stage2.conv", "layer_type": "conv2d", "in_channels": 128, "out_channels": 256, "stride": 2, "kernel_size": 3, "weight_size": 294912, "flops_g": 11.4, "max_prune_ratio": 0.50, "min_channels": 64, "channel_multiple": 8},
+    {"name": "backbone.stage3.conv", "layer_type": "conv2d", "in_channels": 256, "out_channels": 512, "stride": 2, "kernel_size": 3, "weight_size": 1179648, "flops_g": 13.6, "max_prune_ratio": 0.70, "min_channels": 64, "channel_multiple": 8},
+    {"name": "neck.conv", "layer_type": "conv2d", "in_channels": 512, "out_channels": 256, "stride": 1, "kernel_size": 1, "weight_size": 131072, "flops_g": 4.5, "max_prune_ratio": 0.50, "min_channels": 64, "channel_multiple": 8}
+  ]
+}

@@ -1,12 +1,12 @@
 [
-  {"id": 0, "name": "layers_24_28_ratio_0.4.pt", "mAP": 0.2157, "latency_ms": 66.1},
-  {"id": 1, "name": "layers_24_28_ratio_0.3.pt", "mAP": 0.208, "latency_ms": 65.6},
-  {"id": 2, "name": "layers_17_24_28_ratio_0.4.pt", "mAP": 0.1803, "latency_ms": 64.7},
-  {"id": 3, "name": "layers_24_28_ratio_0.5.pt", "mAP": 0.1760, "latency_ms": 62.3},
-  {"id": 4, "name": "layers_17_24_28_ratio_0.5.pt", "mAP": 0.1692, "latency_ms": 57.3},
-  {"id": 5, "name": "layers_28_ratio_0.3.pt", "mAP": 0.1575, "latency_ms": 66.1},
-  {"id": 6, "name": "layers_28_ratio_0.4.pt", "mAP": 0.1209, "latency_ms": 64.8},
-  {"id": 7, "name": "layers_28_ratio_0.6.pt", "mAP": 0.1209, "latency_ms": 64.6},
-  {"id": 8, "name": "layers_28_ratio_0.5.pt", "mAP": 0.1207, "latency_ms": 64.8},
-  {"id": 9, "name": "layers_28_ratio_0.7.pt", "mAP": 0.1209, "latency_ms": 64.6}
+  {"id": 0, "level": 0, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p00__original.pt", "checkpoint_path": "models/resnet50_ssd__p00__original.pt", "mAP": 0.5418370258971278, "AR_max100": 0.6503493801584953, "latency_ms": 100.0, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 1, "level": 1, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p01__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p01__pruned.pt", "mAP": 0.5423341931084227, "AR_max100": 0.6503304725263884, "latency_ms": 99.67526117960612, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 2, "level": 2, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p02__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p02__pruned.pt", "mAP": 0.5464518466616969, "AR_max100": 0.6491269606392425, "latency_ms": 96.12475736213453, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 3, "level": 3, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p03__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p03__pruned.pt", "mAP": 0.5532244408669557, "AR_max100": 0.6450050968399593, "latency_ms": 92.56487933072177, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 4, "level": 4, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p04__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p04__pruned.pt", "mAP": 0.5433777793501443, "AR_max100": 0.6367498602479366, "latency_ms": 89.32838162508878, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 5, "level": 5, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p05__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p05__pruned.pt", "mAP": 0.5298071232988112, "AR_max100": 0.6264156061951267, "latency_ms": 86.7416455817945, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 6, "level": 6, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p06__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p06__pruned.pt", "mAP": 0.49346954898654793, "AR_max100": 0.6114456939923054, "latency_ms": 85.77794392903645, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 7, "level": 7, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p07__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p07__pruned.pt", "mAP": 0.45804585328908953, "AR_max100": 0.5782373154450693, "latency_ms": 84.66986014626244, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 8, "level": 8, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p08__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p08__pruned.pt", "mAP": 0.4500878948835685, "AR_max100": 0.5635230673111703, "latency_ms": 81.76161245866255, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null},
+  {"id": 9, "level": 9, "model_group": "resnet50_ssd", "name": "resnet50_ssd__p09__pruned.pt", "checkpoint_path": "models/resnet50_ssd__p09__pruned.pt", "mAP": 0.4109200185096471, "AR_max100": 0.5243209693860774, "latency_ms": 80.50283796137029, "latency_source": "synthetic_proxy_pending_jetson_orin_nano", "energy_per_frame_mj": null}
 ]

@@ -21,9 +21,12 @@ def main():
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--workers", type=int, default=0)
     args = parser.parse_args()
-    model, _ = load_checkpoint(args.checkpoint, args.device)
+    model, checkpoint = load_checkpoint(args.checkpoint, args.device)
+    class_names = checkpoint["config"].get("dataset", {}).get("class_names", ["vehicle"])
+    categories = {index + 1: name for index, name in enumerate(class_names)}
     metrics = evaluate(model, args.manifest, args.output_dir,
-                       device=args.device, limit=args.limit, batch_size=args.batch_size, workers=args.workers)
+                       device=args.device, limit=args.limit, batch_size=args.batch_size,
+                       workers=args.workers, categories=categories)
     print(json.dumps(metrics, indent=2))
 
 

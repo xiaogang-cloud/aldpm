@@ -1,0 +1,43 @@
+# Replace baseline values with batch-1 FP32/FP16 measurements from the SAME board.
+device: cpu
+layers: MCMC/configs/example_layers.json
+output_dir: MCMC/outputs/search
+
+baseline:
+  map_50_95: 0.54184
+  latency_ms: 66.1
+  flops_g: 80.0
+  peak_memory_mib: 1370.0
+
+# Example limits only. Lock them before any formal search.
+constraints:
+  max_latency_ms: 55.0
+  max_flops_g: 55.0
+  max_peak_memory_mib: 1200.0
+  min_map_50_95: 0.35
+
+search:
+  episodes: 1500
+  updates_per_episode: 1
+  seed: 42
+  preference: [0.55, 0.15, 0.15, 0.15]
+
+agent:
+  hidden_dim: 128
+  actor_lr: 0.001
+  critic_lr: 0.0001
+  gamma: 0.99
+  tau: 0.01
+  batch_size: 64
+  preference_batch_size: 8
+  replay_capacity: 4000
+  exploration_std: 0.15
+  warmup_episodes: 25
+
+probe:
+  # The executable is invoked without a shell and receives:
+  #   --request-json PATH --result-json PATH
+  # It must physically prune/recover/validate/profile a fresh model and write
+  # map_50_95, latency_ms, flops_g, peak_memory_mib, checkpoint_path to result-json.
+  command: ""
+  work_dir: MCMC/outputs/probes

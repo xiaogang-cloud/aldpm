@@ -16,6 +16,7 @@ from models.state_encoder import StateEncoder, StateEncoderConfig
 from utils.tensor_utils import build_state_tensor
 from utils.checkpoint import load_checkpoint
 from utils.normalizer import RunningNormalizer
+from utils.device import resolve_torch_device
 
 
 # ── 默认节点配置 ─────────────────────────────────────────────────
@@ -188,7 +189,7 @@ def step4_run(pool: SSHConnectionPool, args):
     print("=" * 60)
 
     # 加载策略
-    device = torch.device("cuda" if torch.cuda.is_available() and args.cuda else "cpu")
+    device = resolve_torch_device(args.device, allow_cuda=args.cuda)
     print(f"  device={device}")
 
     normalizer = RunningNormalizer()
@@ -231,10 +232,14 @@ def step4_run(pool: SSHConnectionPool, args):
         "max_steps": args.max_steps, "tick_delay_seconds": args.tick_delay,
         "total_video_frames": args.total_video_frames,
         "frames_per_dispatch": args.frames_per_dispatch,
-        "kappa": 2.0, "alpha": 5.0, "beta_cost": 0.3, "beta_vio": 0.5,
-        "gamma_pressure": 12.0, "gamma_lat": 4.0,
+        "kappa": 2.0, "alpha": 5.0, "beta_cost": 0.5, "beta_vio": 1.0,
+        "gamma_pressure": 2.0, "gamma_lat": 0.5,
         "workspace_subdir": backbone,
         "model_catalog_path": model_catalog_path,
+        "sla_latency_ms": args.sla_ms,
+        "idle_power_mw": args.idle_power_mw,
+        "power_sample_interval_ms": args.power_sample_interval_ms,
+        "energy_reference_mj_per_frame": args.energy_reference_mj_per_frame,
     })
 
     print(f"\n  调度循环启动 (max_steps={args.max_steps}, delay={args.tick_delay}s)")
@@ -265,13 +270,16 @@ def step4_run(pool: SSHConnectionPool, args):
             # 构建状态 → 策略推理
             state_t = build_state_tensor(state, device)
             with torch.no_grad():
-                node_emb, model_emb = encoder(state_t)
-                node_logits, model_logits = actor(node_emb, model_emb)
-                node_id = int(torch.argmax(node_logits, dim=-1).item())
-                model_id = int(torch.argmax(model_logits, dim=-1).item())
-                value = critic(model_emb).item()
-            node_probs = torch.softmax(node_logits, dim=-1).squeeze(0).cpu().numpy()
-            model_probs = torch.softmax(model_logits, dim=-1).squeeze(0).cpu().numpy()
+                node_emb, model_emb, global_emb = encoder(state_t)
+                joint_logits = actor(node_emb, model_emb, global_emb)
+                joint_action = torch.argmax(joint_logits, dim=-1)
+                node_action, model_action = actor.decode_action(joint_action)
+                node_id = int(node_action.item())
+                model_id = int(model_action.item())
+                value = critic(global_emb).item()
+                node_prob_t, model_prob_t = actor.marginal_probabilities(joint_logits)
+            node_probs = node_prob_t.squeeze(0).cpu().numpy()
+            model_probs = model_prob_t.squeeze(0).cpu().numpy()
             top3 = np.argsort(model_probs)[-3:][::-1]
 
         print(f"\n  step={step:03d}  pressure={env.current_pressure:.3f}  value={value:.2f}")
@@ -285,7 +293,11 @@ def step4_run(pool: SSHConnectionPool, args):
         next_state = normalizer.normalize(raw_next_state)
 
         ep_return += reward
-        print(f"  reward={reward:+.4f}  U={info['utility']:.4f}  C={info['cost']:.4f}  V={info['violation']:.4f}  lat={info['avg_latency_ms']:.0f}ms")
+        print(
+            f"  reward={reward:+.4f} U={info['utility']:.4f} C={info['cost']:.4f} "
+            f"SLA-V={info['violation']:.0f} infer={info['inference_latency_ms']:.0f}ms "
+            f"e2e={info['e2e_latency_ms']}ms energy/frame={info['energy_per_frame_mj']}mJ"
+        )
 
         state = next_state
         if done:
@@ -299,10 +311,16 @@ def main():
     parser.add_argument("--nodes-config", type=str, default=None, help="节点配置 JSON 文件")
     parser.add_argument("--checkpoint", type=str, default="checkpoints/latest.pt")
     parser.add_argument("--cuda", action="store_true")
+    parser.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
     parser.add_argument("--max-steps", type=int, default=100)
     parser.add_argument("--tick-delay", type=float, default=20.0)
     parser.add_argument("--total-video-frames", type=int, default=1000, help="视频总帧数，耗尽后自动循环绕回")
     parser.add_argument("--frames-per-dispatch", type=int, default=100, help="每次调度处理多少帧")
+    parser.add_argument("--sla-ms", type=float, default=100.0, help="锁定的端到端 SLA (ms)")
+    parser.add_argument("--idle-power-mw", type=float, default=0.0, help="目标板空闲功耗基线")
+    parser.add_argument("--power-sample-interval-ms", type=int, default=100)
+    parser.add_argument("--energy-reference-mj-per-frame", type=float, default=None,
+                        help="可选：将真实能耗归一化为训练 cost 的参考值")
     parser.add_argument("--skip-check", action="store_true")
     parser.add_argument("--random", action="store_true", help="随机调度（不用RL策略）")
     parser.add_argument("--backbone", type=str, default="vgg-19", choices=["vgg-19", "Resnet-50"],

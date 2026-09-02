@@ -1,0 +1,41 @@
+# Portable rerun recipe; recorded original server config is in runtime/records/.
+model_id: vgg19_ssd
+architecture_revision: classic_ssd3_v1
+family: classic_ssd
+task: two_class_car_vs_other_motor_vehicle_detection
+model:
+  imagenet_pretrained: true
+  pretrained_weights: model_library/pretrained_weights/vgg19-imagenet.safetensors
+input_size: [416, 416]
+detection_head:
+  name: torchvision_ssd_multibox
+  anchor_scales: [0.04, 0.16, 0.40, 0.80]
+dataset:
+  derived_root: datasets/MIO-TCD/derived/car_vs_other_motor_vehicle
+  class_names: [car, other_motor_vehicle]
+  single_class: false
+training:
+  epochs: 30
+  batch_size: 256
+  gradient_accumulation: 4
+  workers: 8
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  betas: [0.9, 0.999]
+  warmup_epochs: 3
+  minimum_lr_ratio: 0.03
+  amp: true
+  amp_init_scale: 1024
+  max_consecutive_overflows: 8
+  learning_probe_images: 0
+  tf32: true
+  deterministic: true
+  seed: 42
+  gradient_clip_norm: 10.0
+  early_stopping_patience: 20
+  early_stopping_min_delta: 0.0001
+  save_period: 1
+  augmentation:
+    horizontal_flip: 0.5
+  output_dir: model_library/logs/miotcd_binary/vgg19_ssd
+status: ready_2x_pro6000_not_started

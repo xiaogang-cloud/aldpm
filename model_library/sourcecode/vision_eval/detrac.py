@@ -16,6 +16,7 @@ class DetracFrame:
     frame_number: int
     image_path: Path
     boxes: tuple[tuple[float, float, float, float], ...]
+    labels: tuple[int, ...]
     ignored_regions: tuple[tuple[float, float, float, float], ...]
 
 
@@ -60,6 +61,7 @@ def load_detrac_frames(
                     frame_number=frame_number,
                     image_path=image_path,
                     boxes=boxes,
+                    labels=tuple(1 for _ in boxes),
                     ignored_regions=ignored_regions,
                 )
             )
@@ -86,8 +88,9 @@ def load_detrac_manifest_frames(manifest_path: Union[str, Path]) -> list[DetracF
                     frame_number=frame_number,
                     image_path=Path(record["image_path"]),
                     boxes=tuple(tuple(float(value) for value in box) for box in record["boxes"]),
+                    labels=tuple(int(value) for value in record.get("labels", [1] * len(record["boxes"]))),
                     ignored_regions=tuple(
-                        tuple(float(value) for value in box) for box in record["ignored"]
+                        tuple(float(value) for value in box) for box in record.get("ignored", [])
                     ),
                 )
             )
@@ -117,6 +120,33 @@ def filter_ignored_predictions(
             kept_boxes.append(candidate)
             kept_scores.append(float(score))
     return kept_boxes, kept_scores
+
+
+def filter_ignored_labeled_predictions(
+    boxes: Iterable[Sequence[float]],
+    scores: Iterable[float],
+    labels: Iterable[int],
+    ignored_regions: Iterable[Sequence[float]],
+    *,
+    ioa_threshold: float = 0.5,
+) -> tuple[list[list[float]], list[float], list[int]]:
+    """Filter ignored detections while preserving class-label alignment."""
+    candidate_boxes = list(boxes)
+    candidate_scores = list(scores)
+    candidate_labels = list(labels)
+    if not (len(candidate_boxes) == len(candidate_scores) == len(candidate_labels)):
+        raise ValueError("prediction boxes, scores, and labels have different lengths")
+    regions = list(ignored_regions)
+    kept_boxes: list[list[float]] = []
+    kept_scores: list[float] = []
+    kept_labels: list[int] = []
+    for box, score, label in zip(candidate_boxes, candidate_scores, candidate_labels):
+        candidate = [float(value) for value in box]
+        if not any(_intersection_over_candidate(candidate, region) >= ioa_threshold for region in regions):
+            kept_boxes.append(candidate)
+            kept_scores.append(float(score))
+            kept_labels.append(int(label))
+    return kept_boxes, kept_scores, kept_labels
 
 
 def _resolve_frame_path(sequence_dir: Path, frame_number: int) -> Path:

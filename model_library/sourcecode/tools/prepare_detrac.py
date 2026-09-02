@@ -17,8 +17,12 @@ from model_library.vision_data import prepare_detrac_dataset
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-root", type=Path, default=ROOT / "UA-DETRAC" / "train")
-    parser.add_argument("--output-root", type=Path, default=ROOT / "UA-DETRAC" / "derived")
+    parser.add_argument(
+        "--source-root", type=Path, default=ROOT / "datasets" / "UA-DETRAC" / "train"
+    )
+    parser.add_argument(
+        "--output-root", type=Path, default=ROOT / "datasets" / "UA-DETRAC" / "derived"
+    )
     parser.add_argument("--val-fraction", type=float, default=0.2)
     parser.add_argument("--seed", type=int, default=20260828)
     args = parser.parse_args()

@@ -4,7 +4,7 @@ from typing import Dict
 
 import numpy as np
 
-_NORM_KEYS = ["gpu_usage", "memory_usage", "bandwidth", "queue_length", "load_history", "pressure"]
+_NORM_KEYS = ["gpu_usage", "memory_usage", "bandwidth", "queue_length", "load_history"]
 
 
 class RunningNormalizer:

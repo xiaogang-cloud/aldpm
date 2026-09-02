@@ -59,7 +59,8 @@ class ClassicSSDDetector(nn.Module):
 
     def __init__(self, model_id: str, *, image_size: int = 416,
                  pretrained_weights: Path | None = None,
-                 anchor_scales=(0.04, 0.16, 0.40, 0.80)):
+                 anchor_scales=(0.04, 0.16, 0.40, 0.80),
+                 num_foreground_classes: int = 1):
         super().__init__()
         if image_size < 64 or image_size % 32:
             raise ValueError("image_size must be >=64 and divisible by 32")
@@ -67,11 +68,14 @@ class ClassicSSDDetector(nn.Module):
             raise ValueError("three SSD feature levels require four scales in (0,1]")
         if list(anchor_scales) != sorted(set(anchor_scales)):
             raise ValueError("anchor_scales must be strictly increasing")
+        if num_foreground_classes < 1:
+            raise ValueError("num_foreground_classes must be positive")
         self.model_id = model_id
         backbone = ThreeScaleBackbone(model_id, pretrained_weights)
         anchors = DefaultBoxGenerator([[2], [2], [2]], scales=list(anchor_scales))
         self.detector = SSD(
-            backbone, anchors, (image_size, image_size), num_classes=2,
+            backbone, anchors, (image_size, image_size),
+            num_classes=num_foreground_classes + 1,
             image_mean=[0.485, 0.456, 0.406], image_std=[0.229, 0.224, 0.225],
             score_thresh=0.001, nms_thresh=0.5, detections_per_img=100,
             topk_candidates=1000, iou_thresh=0.5, positive_fraction=0.25,
@@ -107,7 +111,13 @@ def build_from_config(config: dict, *, initialize_backbone: bool = True):
         weights = Path(config["model"]["pretrained_weights"])
         if not weights.is_absolute():
             weights = Path(__file__).resolve().parents[3] / weights
+    class_names = config.get("dataset", {}).get("class_names", ["vehicle"])
+    if not isinstance(class_names, list) or not all(
+        isinstance(name, str) and name for name in class_names
+    ):
+        raise ValueError("dataset.class_names must be a non-empty list of names")
     return ClassicSSDDetector(
         config["model_id"], image_size=int(size[0]), pretrained_weights=weights,
         anchor_scales=config["detection_head"]["anchor_scales"],
+        num_foreground_classes=len(class_names),
     )

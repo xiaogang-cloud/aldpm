@@ -26,14 +26,15 @@ def load_checkpoint(path: Path, device="cpu"):
     return model.to(device).eval(), checkpoint
 
 
-def evaluate(model, manifest, output_dir=None, *, device="cpu", limit=None, batch_size=1, workers=0):
+def evaluate(model, manifest, output_dir=None, *, device="cpu", limit=None, batch_size=1, workers=0,
+             categories=None):
     if limit is not None and limit <= 0:
         raise ValueError("limit must be positive")
     if os.environ.get("ALDPM_STRICT_FP32") == "1":
         torch.backends.cudnn.allow_tf32 = False
         torch.backends.cuda.matmul.allow_tf32 = False
     dataset = SSDManifestDataset(manifest, training=False)
-    evaluator = CocoDetectionEvaluator(max_detections=100)
+    evaluator = CocoDetectionEvaluator(categories=categories, max_detections=100)
     model.eval()
     started = time.monotonic()
     total = len(dataset) if limit is None else min(limit, len(dataset))
@@ -55,16 +56,29 @@ def evaluate(model, manifest, output_dir=None, *, device="cpu", limit=None, batc
             if len(predictions) != len(batch):
                 raise ValueError("model output batch length mismatch")
             for (index, image, target, record), prediction in zip(batch, predictions):
-                boxes, scores = filter_ignored_predictions(
-                    prediction["boxes"].float().cpu().tolist(),
-                    prediction["scores"].float().cpu().tolist(),
-                    record["ignored"], ioa_threshold=0.5,
-                )
+                raw_boxes = prediction["boxes"].float().cpu().tolist()
+                raw_scores = prediction["scores"].float().cpu().tolist()
+                raw_labels = prediction["labels"].long().cpu().tolist()
+                ignored = record.get("ignored", [])
+                if ignored:
+                    boxes, scores, labels = [], [], []
+                    for box, score, label in zip(raw_boxes, raw_scores, raw_labels):
+                        kept_boxes, kept_scores = filter_ignored_predictions(
+                            [box], [score], ignored, ioa_threshold=0.5,
+                        )
+                        if kept_boxes:
+                            boxes.extend(kept_boxes)
+                            scores.extend(kept_scores)
+                            labels.append(label)
+                else:
+                    boxes, scores, labels = raw_boxes, raw_scores, raw_labels
                 evaluator.add_image(
                     ImageRecord(index + 1, record["width"], record["height"],
                                 f"{record['sequence']}/{record['file_name']}"),
                     ground_truth_boxes=target["boxes"].tolist(),
                     prediction_boxes=boxes, prediction_scores=scores,
+                    ground_truth_labels=target["labels"].tolist(),
+                    prediction_labels=labels,
                 )
             completed = batch[-1][0] + 1
             if completed - last_progress >= 500 or completed == total:

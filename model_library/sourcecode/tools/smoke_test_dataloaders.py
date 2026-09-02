@@ -21,7 +21,9 @@ from model_library.vision_data import SimpleGridManifestDataset
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--derived-root", type=Path, default=ROOT / "UA-DETRAC" / "derived")
+    parser.add_argument(
+        "--derived-root", type=Path, default=ROOT / "datasets" / "UA-DETRAC" / "derived"
+    )
     args = parser.parse_args()
     train_manifest = args.derived_root / "manifests" / "train.jsonl"
     val_manifest = args.derived_root / "manifests" / "val.jsonl"

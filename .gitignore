@@ -1,9 +1,9 @@
 # Python, environments and tool caches
 __pycache__/
 *.py[cod]
-.venv/
+.venv*/
 venv/
-env/
+python-env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -58,7 +58,8 @@ tmp/
 /trained_weights/
 
 # Datasets and external projects are not source distributions
-/UA-DETRAC/
+/datasets/*
+!/datasets/README.md
 /pretrained_weights/
 /pretrained_weights_bundle.tar.gz
 /Alex-net/
@@ -87,7 +88,7 @@ tmp/
 !/model_library/runtime/models/v[1-5]_*/manifest.json
 
 # Completed experiment portfolios, historical source snapshots and result reports
-/model_library/pruning_models_final_*/
+/model_library/pruning_models_*/
 /model_library/*portfolio*/
 /model_library/resnet_pruning_*/
 /model_library/sourcecode/snapshots/
@@ -96,6 +97,10 @@ tmp/
 /docs/model_library/
 /docs/实验数据.md
 /实验数据.md
+
+# Generated training deliveries and local weight collections
+/artifacts/
+/pths/
 
 # Local one-off server transfer utilities; generic training/sync tools stay public
 /model_library/sourcecode/tools/archive_vision_delivery_20260830.py
